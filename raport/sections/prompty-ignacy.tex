@@ -102,3 +102,24 @@ zdecydował o dodaniu oryginałów, by pokazać zbiór roboczy. Usunięto wykluc
 sekcji zagrożeń raportu. Push na GitHub zablokowany przez uprawnienia narzędzia, wykonuje
 użytkownik.}
 
+\promptentry{I8}{2026-11-26}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{high}
+  {T-04: chunki z 51 kart (ingest) i kontrola danych osobowych}
+\begin{lstlisting}
+teraz chunki zrobmy
+[w trakcie:] wypisuj nazwiska; i wykonaj skrypt oraz dodaj do repozytorium;
+zobacz wpis 011; zainstaluj cuda
+\end{lstlisting}
+\promptresult{Środowisko \texttt{.venv} (Python 3.12, \texttt{requirements.txt}). Pierwszy
+ingest na CPU: ok. 300~s na partię embeddingów (33 partie, przy 1,6~GB wolnej RAM), przerwany.
+Po instalacji \texttt{torch 2.14.1+cu130} (RTX 5070 Ti) ingest 51 kart w 193~s: 1026 chunków
+(jak w O11), na kartę 10--52, długość z nagłówkiem 104--2024 znaków (135 powyżej 1200).
+Nowy \texttt{scripts/check\_chunks.py}: statystyki, nazwiska prowadzących w chunkach, śmieci,
+próbka 5 kart. Wynik: blok koordynatora i prowadzących usunięty w 51/51 kartach, 0 e-maili i
+telefonów, 0 resztek \texttt{xsl-if} i \texttt{javascript}. Nazwiska prowadzących zostają w
+dwóch sekcjach: ,,Treści zajęć powiązane z badaniami naukowymi'' (listy publikacji, 205
+chunków, 20\% indeksu) i w literaturze (prowadzący jako autor podręcznika). Błąd w trakcie:
+pierwsza wersja skryptu liczyła słowa z pól ,,semestr N:'' (np. ,,konsultacji'') jako
+nazwiska (157 trafień); po filtrze wielkiej litery 140 trafień w 29 plikach. Tabela ocen w
+sekcji 7 zachowana jako Markdown (forma zajęć przy regule). Wersja PyTorch z CUDA nie jest
+przypięta w \texttt{requirements.txt}.}
+
