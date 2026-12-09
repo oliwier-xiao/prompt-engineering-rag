@@ -18,7 +18,19 @@ REDACTED = "[usunięto]"
 _STAFF_BLOCK = re.compile(r"Imię i nazwisko koordynatora.*?(?=^#|\Z)", re.S | re.M)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"\b(?:tel\.?|telefon)[:\s]*\+?[\d()][\d\s()-]{6,}\d", re.I)
+# Lecturers' private pages (T-18): every <login>.v.prz.edu.pl and <login>.sd.prz.edu.pl host;
+# under kia only www/materialy/automatyka/office are unit pages. Unit sites (keipi, pei, krk,
+# e-learning, ...) stay. Applied after _EMAIL, so an address is never half-masked as a URL.
+_PRIVATE_URL = re.compile(
+    r"(?<![\w.-])(?:https?://)?"
+    r"(?:[\w-]+\.(?:v|sd)\.prz\.edu\.pl"
+    r"|(?!(?:www|materialy|automatyka|office)\.)[\w-]+\.kia\.prz\.edu\.pl)"
+    r"[^\s)\]>*,\"]*",
+    re.I,
+)
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$")
+# Empty form fields: a label followed by "(*-*)" and nothing else.
+_PLACEHOLDER = re.compile(r"^[^\n]*\n?\s*\(\*-\*\)\s*$")
 _FORMS = re.compile(r"Formy zajęć:\s*\*\*([^*]+)\*\*")
 _EXAM = {"E": "egzamin", "Z": "zaliczenie bez egzaminu"}
 
@@ -39,10 +51,11 @@ def course_summary(markdown: str) -> str:
 
 
 def redact(markdown: str) -> str:
-    """Remove lecturer names, e-mail addresses and phone numbers."""
+    """Remove lecturer names, e-mail addresses, phone numbers and private page URLs."""
     text = _STAFF_BLOCK.sub(f"Koordynator i prowadzący: {REDACTED}\n\n", markdown)
     text = _EMAIL.sub(REDACTED, text)
-    return _PHONE.sub(REDACTED, text)
+    text = _PHONE.sub(REDACTED, text)
+    return _PRIVATE_URL.sub(REDACTED, text)
 
 
 def _pack(blocks: list[str], max_chars: int) -> list[str]:
@@ -79,7 +92,7 @@ def chunk_markdown(markdown: str, section: str, max_chars: int) -> tuple[list[tu
         if heading:
             flush()
             section = heading.group(1).strip()
-        elif block and block != "<!-- image -->":
+        elif block and block != "<!-- image -->" and not _PLACEHOLDER.match(block):
             blocks.append(block)
     flush()
     return chunks, section
@@ -117,12 +130,15 @@ def main() -> None:
     ids, texts, metadatas = [], [], []
     for path in files:
         title, parts = convert(path, converter)
-        section, n = "(początek)", 0
+        section, n, seen = "(początek)", 0, set()
         summary = course_summary("\n".join(md for _, md in parts))
         header_extra = f"\n{summary}" if summary else ""
         for page, markdown in parts:
             page_chunks, section = chunk_markdown(redact(markdown), section, config.CHUNK_MAX_CHARS)
             for chunk_section, text in page_chunks:
+                if text in seen:  # identical text within one card adds nothing
+                    continue
+                seen.add(text)
                 meta = {"source_file": path.name, "title": title, "section": chunk_section, "chunk": n}
                 if page is not None:
                     meta["page"] = page
