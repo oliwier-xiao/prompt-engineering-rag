@@ -32,7 +32,7 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-01 | [Oliwier] | Prototyp v0: ingest, chunking, indeks Chroma, tryby bez RAG / z RAG, UI Gradio | `src/**`, `requirements.txt`, `.env.example` | gotowe; LLM sprawdzony 2026-11-25 na `nvidia/nemotron-3.5-super-vl:free` (Gemma `:free`: 429 ze wspólnej puli Google) |
 | T-02 | [Oliwier] | Prompt v1 (bazowy) | `prompts/v1.md` | gotowe |
 | T-03 | [Ignacy] | Pobranie 51 kart zajęć bloku AI zgodnie z kontraktem niżej, `data/manifest.csv` | `data/raw/**`, `data/manifest.csv`, `scripts/fetch_cards.py` | gotowe (2026-11-25: 51 kart, 0 błędów) |
-| T-04 | [Ignacy] | Kontrola danych osobowych: ingest na pełnym zbiorze, ręczny przegląd 5 losowych kart w indeksie | raport w PR | todo |
+| T-04 | [Ignacy] | Kontrola danych osobowych: ingest na pełnym zbiorze, ręczny przegląd 5 losowych kart w indeksie | raport w PR | gotowe (2026-11-26: 1026 chunków, blok prowadzących usunięty w 51/51; sekcja z publikacjami zostaje w indeksie, decyzja 2026-12-09) |
 | T-05 | [Ignacy] | Zestaw `eval/questions.csv`: min. po 5 pytań w każdej z 5 kategorii z `eval/README.md` | `eval/**` | todo |
 | T-06 | [Oliwier] | Przejście na Ollama: Bielik 11B (zapas 4.5B), aktualizacja `.env.example` i ADR | `.env.example`, `docs/adr-001-stack.md` (PR) | todo |
 | T-07 | [Oliwier] | Skrypt wsadowy: pytania z `eval/` w obu trybach, wyniki do `experiments/results/` | `src/**`, `experiments/**` | gotowe (`src/run_eval.py`) |
@@ -45,7 +45,7 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-14 | [Oliwier] | UI: panel źródeł domyślnie zwinięty, czytelny komunikat przy 429, wyższe okno czatu | `src/app.py` | todo |
 | T-15 | [Oliwier] | Pytania agregujące (np. ,,który przedmiot ma najwięcej godzin''): top_k=5 nie obejmie 51 kart; metadane ECTS/godzin z ingestu albo opis jako ograniczenie | `src/**` | todo |
 | T-16 | [Oliwier] | Prompt v2: sprzeczność reguł 2 i 3 (tryb Bez RAG raz odmawia, raz odpowiada ogólnie), próg podobieństwa w logu | `prompts/v2.md`, `src/**` | w toku: v2 gotowe, próg podobieństwa todo |
-| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py` | todo |
+| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py` | w toku: linia ,,Semestr; godziny; ECTS; forma zaliczenia'' w nagłówku każdego chunka (Ignacy, PR do przeglądu; fakt w top 5: 2/6 -> 6/6); kontekst sąsiednich chunków do tabel todo |
 
 ## Kontrakt danych: `data/raw/`
 

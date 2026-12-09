@@ -19,6 +19,23 @@ _STAFF_BLOCK = re.compile(r"Imię i nazwisko koordynatora.*?(?=^#|\Z)", re.S | r
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"\b(?:tel\.?|telefon)[:\s]*\+?[\d()][\d\s()-]{6,}\d", re.I)
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$")
+_FORMS = re.compile(r"Formy zajęć:\s*\*\*([^*]+)\*\*")
+_EXAM = {"E": "egzamin", "Z": "zaliczenie bez egzaminu"}
+
+
+def course_summary(markdown: str) -> str:
+    """One line from "sem: 5 / W30 L15 / 2 ECTS / Z" for every chunk header.
+
+    Without it, questions about ECTS, semester or exam miss the "Podstawowe informacje" chunk
+    (top_k=5 found it in 2 of 6 test questions; with the line in every chunk: 6 of 6).
+    """
+    match = _FORMS.search(markdown)
+    if not match:
+        return ""
+    sem, hours, ects, exam = ([p.strip() for p in match.group(1).split("/")] + [""] * 4)[:4]
+    exam_words = ", ".join(_EXAM.get(e.strip(), e.strip()) for e in exam.split(","))
+    return (f"Semestr {sem.removeprefix('sem:').strip()}; godziny: {hours or 'brak'}; {ects}; "
+            f"forma zaliczenia: {exam_words}")
 
 
 def redact(markdown: str) -> str:
@@ -101,6 +118,8 @@ def main() -> None:
     for path in files:
         title, parts = convert(path, converter)
         section, n = "(początek)", 0
+        summary = course_summary("\n".join(md for _, md in parts))
+        header_extra = f"\n{summary}" if summary else ""
         for page, markdown in parts:
             page_chunks, section = chunk_markdown(redact(markdown), section, config.CHUNK_MAX_CHARS)
             for chunk_section, text in page_chunks:
@@ -108,7 +127,7 @@ def main() -> None:
                 if page is not None:
                     meta["page"] = page
                 ids.append(f"{path.name}::{n}")
-                texts.append(f"Przedmiot: {title}\nSekcja: {chunk_section}\n\n{text}")
+                texts.append(f"Przedmiot: {title}\nSekcja: {chunk_section}{header_extra}\n\n{text}")
                 metadatas.append(meta)
                 n += 1
         print(f"  {path.name}: {n} chunków")

@@ -123,3 +123,44 @@ nazwiska (157 trafień); po filtrze wielkiej litery 140 trafień w 29 plikach. T
 sekcji 7 zachowana jako Markdown (forma zajęć przy regule). Wersja PyTorch z CUDA nie jest
 przypięta w \texttt{requirements.txt}.}
 
+\promptentry{I9}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Eksport chunków do JSONL, decyzja o sekcji z publikacjami, zamknięcie T-04}
+\begin{lstlisting}
+zrob z tego chunki
+jaki jest dalszy plan
+nie usuwaj narazie
+\end{lstlisting}
+\promptresult{1026 chunków z indeksu Chroma wypisanych do \texttt{data/processed/chunks.jsonl}
+(lokalnie, poza gitem). Decyzja: sekcja ,,Treści zajęć powiązane z badaniami naukowymi''
+(205 chunków, nazwiska autorów publikacji) na razie zostaje w indeksie; ryzyko do opisania w
+raporcie. T-04 oznaczone jako gotowe w \texttt{docs/tasks.md}.}
+
+\promptentry{I10}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Przegląd PR \#1 (prompt v3) i analiza wyszukiwania chunka ,,Podstawowe informacje''}
+\begin{lstlisting}
+sprawdz pull requesta oliviera
+zatwierdz i zaglebe sie w temacie chunka podstawowego sprawdz skrypt
+\end{lstlisting}
+\promptresult{PR \#1 zatwierdzony (bez kolizji z danymi, \texttt{run\_eval.py} poprawny).
+Pomiar na lokalnym indeksie (1026 chunków, 6 pytań o ECTS, semestr, egzamin): chunk
+,,Podstawowe informacje'' właściwej karty jest w top~5 tylko w 2/6 pytań (pozycje 1--82).
+Przyczyny: ok. 80\% tego chunka to pola wspólne dla wszystkich 51 kart (cykl, wydział,
+kierunek, bloki), forma zaliczenia zapisana skrótem E/Z, a sekcja z publikacjami zajmuje
+miejsca w top~5. Warianty liczone w pamięci, bez zmian w \texttt{src/}: wycięcie publikacji
+3/6, odchudzenie chunka 2/6, dopisanie do nagłówka każdego chunka linii ,,semestr; godziny;
+ECTS; forma zaliczenia'' (E/Z rozwinięte słownie) 6/6. Rekomendacja dla T-17 (Oliwier).
+Ograniczenie: 6 pytań, miara to obecność faktu w top~5, nie jakość odpowiedzi.}
+
+\promptentry{I11}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Poprawka chunków: linia z semestrem, ECTS i formą zaliczenia w nagłówku}
+\begin{lstlisting}
+to zpulluj to i napraw chunki
+\end{lstlisting}
+\promptresult{Po scaleniu PR \#1: w \texttt{src/ingest.py} funkcja \texttt{course\_summary}
+dopisuje do nagłówka każdego chunka linię z pola ,,Formy zajęć'', np. ,,Semestr 5; godziny:
+W30 L15; 2 ECTS; forma zaliczenia: zaliczenie bez egzaminu'' (E/Z rozwinięte słownie).
+Test jednostkowy \texttt{tests/test\_ingest.py} (3 formaty: egzamin, dwa semestry, brak
+godzin). Ingest: 1026 chunków, linia w 1026/1026. Pomiar na indeksie, 6 pytań o ECTS,
+semestr i egzamin: fakt w top~5 w 6/6 (przed zmianą 2/6). Zmiana w pliku Oliwiera, przez PR;
+T-17 w toku.}
+
