@@ -113,6 +113,16 @@ SVG = """
 </svg>
 """
 
+# Head only, for the composer's status strip in reading / focus mode.
+MINI_SVG = (
+    '<svg viewBox="12 18 96 68" aria-hidden="true">'
+    '<rect x="17" y="22" width="86" height="62" rx="27" fill="#ffffff"/>'
+    '<rect x="26" y="32" width="68" height="43" rx="19" fill="#141a33"/>'
+    '<rect class="st-bot-eye" x="42" y="46" width="10" height="14" rx="5"/>'
+    '<rect class="st-bot-eye" x="68" y="46" width="10" height="14" rx="5"/>'
+    "</svg>"
+)
+
 
 def pick(kind: str, avoid: str | None = None) -> str:
     """A random line of the given kind, different from `avoid` when possible."""

@@ -68,7 +68,7 @@ def _reply(text: str, settings: dict | None, chunks: list[dict]) -> list[gr.Chat
         title = f"Źródła ({len(chunks)})"
     else:
         title = "Ustawienia (bez źródeł)"
-    reply.append(gr.ChatMessage(role="assistant", content=details, metadata={"title": title}))
+    reply.append(gr.ChatMessage(role="assistant", content=details, metadata={"title": title, "status": "done"}))
     return reply
 
 
@@ -104,7 +104,9 @@ def _status_html(state: dict, mode: str) -> str:
         left, tone = _plural_questions(sessions.prompt_limit(pw) - pw["prompt_count"]).capitalize(), "free"
     return (
         f'<div class="st" data-tone="{tone}">'
-        f'<span class="st-left"><span class="st-dot"></span>{html.escape(mode)} · {left}</span>'
+        f'<span class="st-left">'
+        f'<button class="st-bot" type="button" aria-label="Wróć na dół rozmowy" title="Wróć na dół">{robot.MINI_SVG}</button>'
+        f'<span class="st-dot"></span>{html.escape(mode)} · {left}</span>'
         f'<span class="st-right">Sylabusy PRz · prompt {html.escape(config.PROMPT_VERSION)}</span>'
         f"</div>"
     )
@@ -171,16 +173,58 @@ element.addEventListener('click', (e) => {
 FOCUS_PROMPT_JS = "() => { document.querySelector('#prompt textarea')?.focus(); }"
 # The reference is a light UI; Omarchy/OS dark mode makes Gradio add body.dark and swap its
 # theme variables under our light surfaces (light text on white bubbles). Keep the page light.
-FORCE_LIGHT_JS = """
+APP_JS = """
 () => {
   // remove() rewrites the class attribute even when 'dark' is absent, which would re-fire
   // the observer forever; only touch it when the class is really there.
   const keepLight = () => { if (document.body.classList.contains('dark')) document.body.classList.remove('dark'); };
   keepLight();
   new MutationObserver(keepLight).observe(document.body, {attributes: true, attributeFilter: ['class']});
+
+  // Reading mode: scrolling up through the thread folds the robot and the chips away; reaching
+  // the bottom (or the mini robot, or the prompt) brings them back. Hiding them makes the thread
+  // taller, which moves the scroll position by itself, so switches only follow a real scroll
+  // up and are ignored for 320 ms after each switch.
+  const shell = () => document.getElementById('shell');
+  const scroller = () => [...document.querySelectorAll('#thread *')].find(
+    (n) => n.scrollHeight > n.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(n).overflowY));
+  const toBottom = (el) => { if (el) el.scrollTo({top: el.scrollHeight, behavior: 'auto'}); };
+  let reading = false, lock = 0, lastTop = 0;
+  const setReading = (on, el) => {
+    reading = on;
+    lock = performance.now() + 320;
+    shell()?.classList.toggle('reading', on);
+    if (!on) setTimeout(() => { toBottom(el || scroller()); lastTop = (el || scroller())?.scrollTop || 0; }, 260);
+  };
+  document.addEventListener('scroll', (e) => {
+    const el = e.target;
+    if (!(el instanceof Element) || !el.closest('#thread')) return;
+    const top = el.scrollTop, up = top < lastTop - 2;
+    lastTop = top;
+    if (performance.now() < lock) return;
+    const fromBottom = el.scrollHeight - top - el.clientHeight;
+    if (!reading && up && fromBottom > 120) setReading(true, el);
+    else if (reading && fromBottom < 24) setReading(false, el);
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest) return;
+    if (e.target.closest('.st-bot')) {
+      if (reading) setReading(false); else toBottom(scroller());
+    } else if (reading && e.target.closest('.sess-open, #rail-new')) {
+      setReading(false);  // a different conversation starts at its own bottom, robot visible
+    }
+  });
+  document.addEventListener('focusin', (e) => {
+    if (reading && e.target.closest && e.target.closest('#prompt')) setReading(false);
+  });
 }
 """
-TOGGLE_HISTORY_JS = "() => { const s = document.getElementById('shell'); s.classList.toggle(window.innerWidth <= 900 ? 'history-open' : 'history-closed'); }"
+TOGGLE_HISTORY_JS = (
+    "() => { const s = document.getElementById('shell'); s.classList.remove('focus-mode');"
+    " s.classList.toggle(window.innerWidth <= 900 ? 'history-open' : 'history-closed'); }"
+)
+# Focus mode: only the thread and the composer stay (history, header and robot step aside).
+TOGGLE_FOCUS_JS = "() => { document.getElementById('shell').classList.toggle('focus-mode'); }"
 
 
 # --- state ---------------------------------------------------------------------
@@ -196,6 +240,7 @@ with gr.Blocks(title="Asystent sylabusów", fill_height=True) as demo:
         with gr.Column(elem_id="rail", scale=0, min_width=64):
             new_btn = gr.Button("Nowa sesja", elem_id="rail-new", elem_classes="rail-btn")
             hist_btn = gr.Button("Historia sesji", elem_id="rail-history", elem_classes="rail-btn")
+            focus_btn = gr.Button("Tryb skupienia", elem_id="rail-focus", elem_classes="rail-btn")
             gr.HTML("<div class='rail-logo' aria-hidden='true'>S</div>", elem_id="rail-logo")
 
         with gr.Column(elem_id="history", scale=0, min_width=272):
@@ -344,6 +389,7 @@ with gr.Blocks(title="Asystent sylabusów", fill_height=True) as demo:
                   show_progress="hidden")
     new_btn.click(new_session, [mode], OUTPUTS, show_progress="hidden")
     hist_btn.click(None, js=TOGGLE_HISTORY_JS)
+    focus_btn.click(None, js=TOGGLE_FOCUS_JS)
     sessions_html.open_session(open_session, [state, mode, chatbot], OUTPUTS, show_progress="hidden")
     sessions_html.delete_session(delete_session, [state, mode, chatbot], OUTPUTS, show_progress="hidden")
     mode.change(mode_changed, [state, mode], status_html, show_progress="hidden")
@@ -365,5 +411,5 @@ if __name__ == "__main__":
         css=FONT_CSS,
         css_paths=[STATIC / "ui.css"],
         footer_links=[],
-        js=FORCE_LIGHT_JS,
+        js=APP_JS,
     )
