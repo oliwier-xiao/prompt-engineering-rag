@@ -519,3 +519,19 @@ podstawowych w~nagłówku. Indeks ma znowu 1026 chunków, v3 na \texttt{probe\_r
   \item pliki Ignacego (T-18, \texttt{eval/questions.csv}) nie są wypchnięte.
 \end{itemize}
 Prompt T-18 nie został jeszcze wykonany.}
+
+\promptentry{O19}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {T-18 krok 1: maskowanie adresów prywatnych stron prowadzących w~\texttt{redact()}}
+\begin{lstlisting}
+a na Pull request nie wrzucal tego? mozesz ruszac z krokiem 1
+[krok 1 i 2 wklejonego promptu T-18: regex _PRIVATE_URL w redact() obok _EMAIL i _PHONE,
+hosty <login>.v/.sd.prz.edu.pl i osobowe pod kia; testy unittest; ingest i skan]
+\end{lstlisting}
+\promptresult{Pracy Ignacego (T-18, \texttt{eval/questions.csv}) nie ma na GitHubie: jedyny otwarty PR
+to \#2. W~\texttt{src/ingest.py} dodany \texttt{\_PRIVATE\_URL}, stosowany po \texttt{\_EMAIL};
+3 testy w~\texttt{tests/test\_ingest.py} (maskowanie, strony jednostek, interpunkcja i~e-mail),
+wszystkie testy przechodzą. Ingest: 1026 chunków. Skan: 0 adresów \texttt{.v}/\texttt{.sd}
+i~osobowych hostów \texttt{kia} (przed zmianą 8 w~8 kartach). Strony jednostek zostały,
+e-maile i~telefony 0. Nazwiska z~list publikacji i~literatury: 140 trafień w~29 plikach,
+zostają zgodnie z~decyzją T-04. Seria eval i~wiersz T-18 w~\texttt{docs/tasks.md} czekają na
+wypchnięcie plików Ignacego.}

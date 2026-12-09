@@ -18,6 +18,16 @@ REDACTED = "[usunięto]"
 _STAFF_BLOCK = re.compile(r"Imię i nazwisko koordynatora.*?(?=^#|\Z)", re.S | re.M)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"\b(?:tel\.?|telefon)[:\s]*\+?[\d()][\d\s()-]{6,}\d", re.I)
+# Lecturers' private pages (T-18): every <login>.v.prz.edu.pl and <login>.sd.prz.edu.pl host;
+# under kia only www/materialy/automatyka/office are unit pages. Unit sites (keipi, pei, krk,
+# e-learning, ...) stay. Applied after _EMAIL, so an address is never half-masked as a URL.
+_PRIVATE_URL = re.compile(
+    r"(?<![\w.-])(?:https?://)?"
+    r"(?:[\w-]+\.(?:v|sd)\.prz\.edu\.pl"
+    r"|(?!(?:www|materialy|automatyka|office)\.)[\w-]+\.kia\.prz\.edu\.pl)"
+    r"[^\s)\]>*,\"]*",
+    re.I,
+)
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$")
 # Empty form fields: a label followed by "(*-*)" and nothing else.
 _PLACEHOLDER = re.compile(r"^[^\n]*\n?\s*\(\*-\*\)\s*$")
@@ -41,10 +51,11 @@ def course_summary(markdown: str) -> str:
 
 
 def redact(markdown: str) -> str:
-    """Remove lecturer names, e-mail addresses and phone numbers."""
+    """Remove lecturer names, e-mail addresses, phone numbers and private page URLs."""
     text = _STAFF_BLOCK.sub(f"Koordynator i prowadzący: {REDACTED}\n\n", markdown)
     text = _EMAIL.sub(REDACTED, text)
-    return _PHONE.sub(REDACTED, text)
+    text = _PHONE.sub(REDACTED, text)
+    return _PRIVATE_URL.sub(REDACTED, text)
 
 
 def _pack(blocks: list[str], max_chars: int) -> list[str]:
