@@ -110,6 +110,11 @@ footer, .gradio-container footer { display: none !important; }
 }
 #rail-new { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
 #rail-history { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5M12 7v5l3 2'/%3E%3C/svg%3E"); }
+#rail-focus { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E"); }
+#shell.focus-mode #rail-focus { background: #ffffff !important; }
+#shell.focus-mode #rail-history { background: transparent !important; }
+#shell.focus-mode #rail-history::before { background: #e8ebf8; }
+#shell.focus-mode #rail-focus::before { background: var(--navy); }
 #rail .rail-btn:active { transform: scale(0.97); }
 #shell:not(.history-closed) #rail-history { background: #ffffff !important; }
 #shell:not(.history-closed) #rail-history::before { background: var(--navy); }
@@ -221,7 +226,7 @@ footer, .gradio-container footer { display: none !important; }
   display: flex;
   flex-direction: column;
   gap: 10px !important;
-  max-width: 900px;
+  max-width: 1120px;
   margin: 0 auto;
   width: 100%;
 }
@@ -233,6 +238,9 @@ footer, .gradio-container footer { display: none !important; }
   color: var(--ink);
 }
 .top p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+.top h1 { transition: font-size 200ms var(--ease-out); }
+#main:has(#thread .message-row) .top p { display: none; }
+#main:has(#thread .message-row) .top h1 { font-size: 17px; margin: 2px 0 0; }
 
 /* Only the thread gives up height; robot, paywall and composer keep theirs. */
 #top, #robot, #paywall, #composer { flex: 0 0 auto !important; }
@@ -255,6 +263,7 @@ footer, .gradio-container footer { display: none !important; }
   line-height: 1.55;
 }
 #thread .message-content { max-width: 72ch; }
+#thread .thought-group .message-content { max-width: none; }
 #thread .user.message, #thread .user .message {
   background: var(--navy) !important;
   color: #ffffff !important;
@@ -267,6 +276,10 @@ footer, .gradio-container footer { display: none !important; }
 }
 #thread .bot .message-content, #thread .bot .message-content * { color: var(--ink) !important; }
 #thread .bot .message-content a { color: var(--navy-3) !important; text-underline-offset: 3px; }
+/* Open sources take the whole column (Gradio only renders their body while open). */
+#thread .bot-row:has(.thought-group pre) { width: calc(100% - 60px) !important; }
+#thread .bot-row:has(.thought-group pre) .role,
+#thread .bot-row:has(.thought-group pre) .bot.message { width: 100% !important; max-width: 100% !important; }
 /* "Źródła (N)": tinted panel inside the answer, not a black slab */
 #thread .bot .message.thought {
   background: transparent !important;
@@ -401,6 +414,39 @@ footer, .gradio-container footer { display: none !important; }
 @keyframes rb-swap-a { from { opacity: 0.2; transform: translateY(2px); } }
 @keyframes rb-swap-b { from { opacity: 0.2; transform: translateY(2px); } }
 @keyframes rb-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+
+/* --- reading mode (scrolled up in the thread) and focus mode ---------------- */
+.rb-wrap { max-height: 160px; transition: max-height 240ms var(--ease-out), opacity 160ms var(--ease-out), margin 240ms var(--ease-out); }
+#chips { max-height: 220px; transition: max-height 240ms var(--ease-out), opacity 160ms var(--ease-out), padding 240ms var(--ease-out); }
+#shell.reading .rb-wrap, #shell.focus-mode .rb-wrap { max-height: 0; opacity: 0; margin: 0; pointer-events: none; overflow: hidden; }
+#robot .html-container { transition: padding 240ms var(--ease-out); }
+#robot { transition: margin 240ms var(--ease-out); }
+#shell.reading #robot .html-container, #shell.focus-mode #robot .html-container { padding: 0 !important; }
+#shell.reading #robot, #shell.focus-mode #robot { margin-top: -10px !important; }
+#shell.reading #chips { max-height: 0; opacity: 0; padding-top: 0 !important; padding-bottom: 0 !important; overflow: hidden; pointer-events: none; }
+#shell.reading #composer-field { border-radius: 18px; padding-bottom: 10px !important; }
+#shell.focus-mode #history, #shell.focus-mode #top { display: none !important; }
+#shell.focus-mode #main { max-width: 1280px; }
+
+/* mini robot in the status strip: shown when the big one steps aside */
+.st-bot {
+  display: none;
+  width: 30px;
+  height: 22px;
+  margin: -3px 0 -3px -2px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+.st-bot svg { display: block; width: 100%; height: 100%; }
+.st-bot-eye { fill: var(--glow); }
+.st[data-tone="lock"] .st-bot-eye { fill: var(--danger); }
+.st-bot:active { transform: scale(0.94); }
+#shell.reading .st-bot, #shell.focus-mode .st-bot { display: inline-block; animation: rb-pop 200ms var(--ease-out); }
+#shell.reading .st-dot, #shell.focus-mode .st-dot { display: none; }
 
 /* --- paywall card ----------------------------------------------------------- */
 #paywall {
@@ -562,6 +608,10 @@ footer, .gradio-container footer { display: none !important; }
 @media (max-width: 900px) {
   #shell { padding: 10px; gap: 10px; }
   #shell:not(.history-open) #history { display: none !important; }
+  #shell:not(.history-open) #rail-history { background: transparent !important; }
+  #shell:not(.history-open) #rail-history::before { background: #e8ebf8; }
+  #shell.history-open #rail-history { background: #ffffff !important; }
+  #shell.history-open #rail-history::before { background: var(--navy); }
   #history { position: fixed; z-index: 20; left: 84px; top: 10px; bottom: 10px; box-shadow: var(--shadow-soft); background: rgba(255, 255, 255, 0.92); }
   .st-right { display: none; }
 }
@@ -584,6 +634,7 @@ footer, .gradio-container footer { display: none !important; }
 /* --- reduced motion: keep state changes (opacity), drop movement -------------- */
 @media (prefers-reduced-motion: reduce) {
   .rb-float, .rb-shadow, .rb-antenna, .rb-eye, .rb-core, .rb-dots i,
-  .rb-wrap[data-state="happy"] .rb-arm-r, .rb-bubble, #paywall, .rb-t0, .rb-t1 { animation: none !important; }
+  .rb-wrap[data-state="happy"] .rb-arm-r, .rb-bubble, #paywall, .rb-t0, .rb-t1, .st-bot { animation: none !important; }
+  .rb-wrap, #chips, .top h1 { transition-duration: 0.01ms !important; }
   .rb-face, .rb-arm, .sess-item, #send, #chips .chip, #rail .rail-btn { transition-duration: 0.01ms !important; }
 }
