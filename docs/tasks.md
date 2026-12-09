@@ -45,7 +45,7 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-14 | [Oliwier] | UI: panel źródeł domyślnie zwinięty, czytelny komunikat przy 429, wyższe okno czatu | `src/app.py` | todo |
 | T-15 | [Oliwier] | Pytania agregujące (np. ,,który przedmiot ma najwięcej godzin''): top_k=5 nie obejmie 51 kart; metadane ECTS/godzin z ingestu albo opis jako ograniczenie | `src/**` | todo |
 | T-16 | [Oliwier] | Prompt v2: sprzeczność reguł 2 i 3 (tryb Bez RAG raz odmawia, raz odpowiada ogólnie), próg podobieństwa w logu | `prompts/v2.md`, `src/**` | w toku: v2 gotowe, próg podobieństwa todo |
-| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py` | todo |
+| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py`, `src/config.py` | w toku: dane podstawowe gotowe 2026-12-09 (wariant B: `index.search` dołącza chunk ,,Podstawowe informacje'' każdej karty z top-k, `ATTACH_BASIC_INFO`; R02 i R05 poprawne; potem czyszczenie chunków w ingeście (lista publikacji → tak/nie, puste `(*-*)`, duplikaty w karcie) i filtr tytułu przedmiotu `TITLE_FILTER`, 1026 → 872 chunki, 8/8 poprawnych; wyniki w `experiments/results/2026-12-09_t17_basic-info_ocena.md`, przegląd w `docs/rag-anything-przeglad.md`); kontekst sąsiednich chunków do tabel todo |
 
 ## Kontrakt danych: `data/raw/`
 

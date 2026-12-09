@@ -19,6 +19,14 @@ _STAFF_BLOCK = re.compile(r"Imię i nazwisko koordynatora.*?(?=^#|\Z)", re.S | r
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"\b(?:tel\.?|telefon)[:\s]*\+?[\d()][\d\s()-]{6,}\d", re.I)
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$")
+# Lists of the lecturers' publications (author names, ~24% of the text before cleanup): only
+# the yes/no answer is kept, the list itself never reaches the index or the LLM.
+_PUBLICATIONS = re.compile(
+    r"^Treści zajęć powi[ąa]zane są z prowadzonymi badaniami naukowymi\s*(tak|nie)?\s*$", re.I
+)
+PUBLICATIONS_SECTION = "Treści zajęć powiązane z prowadzonymi badaniami naukowymi"
+# Empty form fields: a label followed by "(*-*)" and nothing else.
+_PLACEHOLDER = re.compile(r"^[^\n]*\n?\s*\(\*-\*\)\s*$")
 
 
 def redact(markdown: str) -> str:
@@ -62,7 +70,14 @@ def chunk_markdown(markdown: str, section: str, max_chars: int) -> tuple[list[tu
         if heading:
             flush()
             section = heading.group(1).strip()
-        elif block and block != "<!-- image -->":
+            publications = _PUBLICATIONS.match(section)
+            if publications:
+                section = PUBLICATIONS_SECTION
+                answer = (publications.group(1) or "brak danych").lower()
+                blocks.append(f"Treści zajęć są powiązane z prowadzonymi badaniami naukowymi: {answer}.")
+        elif section == PUBLICATIONS_SECTION:
+            continue  # publication list: dropped (see _PUBLICATIONS)
+        elif block and block != "<!-- image -->" and not _PLACEHOLDER.match(block):
             blocks.append(block)
     flush()
     return chunks, section
@@ -100,10 +115,13 @@ def main() -> None:
     ids, texts, metadatas = [], [], []
     for path in files:
         title, parts = convert(path, converter)
-        section, n = "(początek)", 0
+        section, n, seen = "(początek)", 0, set()
         for page, markdown in parts:
             page_chunks, section = chunk_markdown(redact(markdown), section, config.CHUNK_MAX_CHARS)
             for chunk_section, text in page_chunks:
+                if text in seen:  # identical text within one card adds nothing
+                    continue
+                seen.add(text)
                 meta = {"source_file": path.name, "title": title, "section": chunk_section, "chunk": n}
                 if page is not None:
                     meta["page"] = page

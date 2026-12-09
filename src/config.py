@@ -29,6 +29,10 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sdadas/mmlw-retrieval-roberta-la
 EMBEDDING_QUERY_PREFIX = os.getenv("EMBEDDING_QUERY_PREFIX", "zapytanie: ")
 CHUNK_MAX_CHARS = int(os.getenv("CHUNK_MAX_CHARS", "1200"))
 TOP_K = int(os.getenv("TOP_K", "5"))
+# Append the "Podstawowe informacje" chunk of each retrieved card (T-17). "0" turns it off.
+ATTACH_BASIC_INFO = os.getenv("ATTACH_BASIC_INFO", "1") == "1"
+# Search only the chunks of a course named in the question (title match). "0" turns it off.
+TITLE_FILTER = os.getenv("TITLE_FILTER", "1") == "1"
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
