@@ -38,6 +38,7 @@ data/processed/*
 
 # Skompilowany raport (budowany lokalnie; wersja końcowa dodawana ręcznie z -f)
 raport/main.pdf
+raport/main-blx.bib
 
 # Lokalne artefakty narzędzi
 .playwright-mcp/
