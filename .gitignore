@@ -43,3 +43,6 @@ raport/main-blx.bib
 # Lokalne artefakty narzędzi
 .playwright-mcp/
 .vscode/
+
+# Lokalne sesje czatu z UI (pytania uzytkownika)
+.rag_sessions/
