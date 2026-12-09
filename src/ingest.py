@@ -19,12 +19,6 @@ _STAFF_BLOCK = re.compile(r"Imię i nazwisko koordynatora.*?(?=^#|\Z)", re.S | r
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"\b(?:tel\.?|telefon)[:\s]*\+?[\d()][\d\s()-]{6,}\d", re.I)
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$")
-# Lists of the lecturers' publications (author names, ~24% of the text before cleanup): only
-# the yes/no answer is kept, the list itself never reaches the index or the LLM.
-_PUBLICATIONS = re.compile(
-    r"^Treści zajęć powi[ąa]zane są z prowadzonymi badaniami naukowymi\s*(tak|nie)?\s*$", re.I
-)
-PUBLICATIONS_SECTION = "Treści zajęć powiązane z prowadzonymi badaniami naukowymi"
 # Empty form fields: a label followed by "(*-*)" and nothing else.
 _PLACEHOLDER = re.compile(r"^[^\n]*\n?\s*\(\*-\*\)\s*$")
 _FORMS = re.compile(r"Formy zajęć:\s*\*\*([^*]+)\*\*")
@@ -87,13 +81,6 @@ def chunk_markdown(markdown: str, section: str, max_chars: int) -> tuple[list[tu
         if heading:
             flush()
             section = heading.group(1).strip()
-            publications = _PUBLICATIONS.match(section)
-            if publications:
-                section = PUBLICATIONS_SECTION
-                answer = (publications.group(1) or "brak danych").lower()
-                blocks.append(f"Treści zajęć są powiązane z prowadzonymi badaniami naukowymi: {answer}.")
-        elif section == PUBLICATIONS_SECTION:
-            continue  # publication list: dropped (see _PUBLICATIONS)
         elif block and block != "<!-- image -->" and not _PLACEHOLDER.match(block):
             blocks.append(block)
     flush()

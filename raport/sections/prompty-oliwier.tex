@@ -497,3 +497,25 @@ domyślnie 0. Sprzeczność do rozstrzygnięcia w~zespole: T-04 w~PR zostawia li
 w~indeksie, a~moja zmiana je wycina. Uwagi do PR: ścieżki
 \texttt{.venv/Scripts/python.exe} (Windows) w~docstringach; krótkie chunki z~samym nagłówkiem
 trafiają do top-5 przy pytaniach o~ECTS.}
+
+\promptentry{O18}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Dołożenie zmian do PR \#2; listy publikacji zostają w~indeksie; analiza promptu T-18}
+\begin{lstlisting}
+1. no to doloz do zmiany PR , 2. zostawmy jak zapisal Ignacy
+[potem wklejony prompt T-18: maskowanie URL prywatnych stron prowadzących w redact(),
+test, ingest, check_chunks.py, run_eval na eval/questions.csv Q01-Q51] przeanalizuj
+\end{lstlisting}
+\promptresult{Zgodnie z~decyzją zespołu (T-04) wycofane przycinanie sekcji publikacji do
+,,tak/nie''. Zostają: usuwanie pustych pól \texttt{(*-*)}, filtr tytułu i~linia danych
+podstawowych w~nagłówku. Indeks ma znowu 1026 chunków, v3 na \texttt{probe\_real.csv} daje
+8/8 poprawnych przy 5 fragmentach. Zmiany wypchnięte do gałęzi PR \#2. Analiza promptu T-18:
+\begin{itemize}
+  \item regex sprawdzony na indeksie: maskuje 8 adresów w~8 kartach i~nie rusza stron
+        jednostek;
+  \item prompt jest częściowo nieaktualny: zakłada 872 chunki i~wycięte publikacje;
+  \item podaje ścieżki Windows (\texttt{.venv/Scripts});
+  \item domyślny \texttt{run\_eval} na 51 pytaniach to 102 wywołania, ponad dzienny limit
+        darmowego konta;
+  \item pliki Ignacego (T-18, \texttt{eval/questions.csv}) nie są wypchnięte.
+\end{itemize}
+Prompt T-18 nie został jeszcze wykonany.}

@@ -91,8 +91,10 @@ Opcjonalnie, z lokalnym modelem: reranker cross-encoder 20 → 5 przez `sentence
 (już w zależnościach). Kandydatów nie sprawdziliśmy: `BAAI/bge-reranker-v2-m3`, reranker
 `sdadas/polish-reranker-*`. Najpierw punkty 1–5, potem eval.
 
-**Stan 2026-12-09:** punkty 1–3 wdrożone (ingest i `index.search`), indeks 1026 → 872 chunki,
-v3 na `probe_real.csv` 8/8 poprawnych; szczegóły w
+**Stan 2026-12-09:** wdrożone punkty 2–3 (puste pola, duplikaty, filtr tytułu) i linia danych
+podstawowych w nagłówku chunka (PR #2, Ignacy). Punkt 1 odrzucony: listy publikacji zostają w
+indeksie (decyzja zespołu w T-04, ryzyko opisane w raporcie). Indeks 1026 chunków, v3 na
+`probe_real.csv` 8/8 poprawnych; szczegóły w
 `experiments/results/2026-12-09_t17_basic-info_ocena.md`. Punkty 4–7 otwarte.
 
 Nie przejmujemy: grafu wiedzy, opisów tabel i ekstrakcji słów kluczowych przez LLM (ok. 1000

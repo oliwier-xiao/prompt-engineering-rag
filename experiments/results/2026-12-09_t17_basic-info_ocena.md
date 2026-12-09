@@ -98,3 +98,15 @@ głównie z nagłówka z linią danych. Przy pytaniach o ECTS i godziny trafiaj�
 i zajmują miejsce chunków z tabelami. Do sprawdzenia na większym zbiorze pytań.
 
 Ograniczenia: n=8, jeden przebieg na wariant.
+
+## Krok 4: listy publikacji z powrotem w indeksie (`2026-12-09_v3-final_probe_real_*.jsonl`)
+
+Decyzja zespołu (T-04): sekcja z publikacjami zostaje w indeksie. Wycofane jej przycinanie do
+„tak/nie”. Zostają: usuwanie pustych pól `(*-*)`, deduplikacja w karcie, filtr tytułu, linia danych
+podstawowych w nagłówku, `ATTACH_BASIC_INFO=0`. Indeks: 1026 chunków.
+
+Wynik: 8/8 poprawnych, 5 fragmentów. Treść odpowiedzi jak w kroku 3, różnice w sformułowaniach.
+R03: wszystkie 4 pierwsze fragmenty to listy publikacji (nazwiska autorów w kontekście LLM).
+Model nadal odpowiada stałą formułą bez nazwisk.
+
+Wersja docelowa T-17 to krok 4.
