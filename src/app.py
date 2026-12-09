@@ -24,8 +24,9 @@ def _sources_markdown(chunks: list[dict]) -> str:
     parts = []
     for i, c in enumerate(chunks, start=1):
         page = f", s. {c['page']}" if "page" in c else ""
+        score = "dołączony (dane podstawowe)" if c.get("attached") else f"podobieństwo {c['score']}"
         parts.append(
-            f"**[{i}] {c['source_file']}** · {c['section']}{page} · podobieństwo {c['score']}\n\n"
+            f"**[{i}] {c['source_file']}** · {c['section']}{page} · {score}\n\n"
             f"```text\n{c['text']}\n```"
         )
     return "\n\n".join(parts)

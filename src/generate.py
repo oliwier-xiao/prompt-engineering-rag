@@ -69,6 +69,8 @@ def answer(question: str, use_rag: bool, prompt_version: str | None = None, log:
         "temperature": config.LLM_TEMPERATURE,
         "seed": config.LLM_SEED,
         "top_k": config.TOP_K if use_rag else 0,
+        "attach_basic_info": config.ATTACH_BASIC_INFO if use_rag else False,
+        "title_filter": config.TITLE_FILTER if use_rag else False,
         "embedding_model": config.EMBEDDING_MODEL,
         "chunk_max_chars": config.CHUNK_MAX_CHARS,
         "git_commit": _git_commit(),
@@ -88,7 +90,7 @@ def answer(question: str, use_rag: bool, prompt_version: str | None = None, log:
         "served_model": response.model,
         "settings": settings,
         "sources": [
-            {k: c[k] for k in ("source_file", "section", "page", "chunk", "score") if k in c}
+            {k: c[k] for k in ("source_file", "section", "page", "chunk", "score", "attached", "title_filter") if k in c}
             for c in chunks
         ],
     }

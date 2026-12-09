@@ -1,4 +1,61 @@
 \section{Analiza błędów, halucynacji, ograniczeń i zagrożeń}
 % Halucynacje mimo RAG, niepotrzebne odmowy, bledy chunkingu/tabel.
 % Etyka, prawo, prywatnosc, bezpieczenstwo (prompt injection, licencje sylabusow).
-\textit{Do uzupełnienia.}
+
+\subsection{\aigen{Dane osobowe w indeksie (T-04)}}
+
+Karty zajęć są publiczne, ale zawierają nazwiska prowadzących. Do modelu językowego trafiają
+tylko chunki z indeksu, więc kontrola dotyczy indeksu, nie surowych plików. Przegląd z
+2026-12-09 objął 821 chunków z 51 kart, bez sekcji z listą publikacji prowadzących (205 chunków,
+osobno niżej). Kontrolę wykonano skryptem \texttt{scripts/check\_chunks.py} i ręcznie na 5
+losowych kartach w całości (73 chunki). Po wdrożeniu maskowania (T-18) skan powtórzono na
+pełnym indeksie (1026 chunków).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Wyniki kontroli danych osobowych w indeksie (821 chunków).}
+  \label{tab:t04}
+  \begin{tabular}{lrl}
+    \toprule
+    Wzorzec & Wystąpienia & Decyzja \\
+    \midrule
+    Blok koordynatora i prowadzących & 0 (usunięty w 51/51) & bez zmian \\
+    Adres e-mail, numer telefonu & 0 & bez zmian \\
+    Tytuł naukowy z nazwiskiem (,,dr X'') & 0 & bez zmian \\
+    URL prywatnej strony prowadzącego & 8 w 8 kartach; po T-18: 0 & maskowane \\
+    Autor w wykazie literatury (,,X.~Nazwisko'') & 486 w 86 chunkach & zostawić \\
+    \quad w tym prowadzący tej samej karty & 20 chunków, 13 kart & zostawić \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Strony prywatne.} Uczelnia nadaje pracownikom strony w domenach
+\texttt{<login>.v.prz.edu.pl} i \texttt{<login>.sd.prz.edu.pl}. Login zawiera nazwisko albo
+imię i~nazwisko (w 4 z~8 przypadków dokładnie nazwisko prowadzącego z~bloku usuniętego w
+ingeście), więc URL identyfikuje osobę. Reguła: każdy host w tych dwóch domenach zastępujemy
+\texttt{[usunięto]}. Strony katedr i jednostek mają stałe nazwy: \texttt{kia}, \texttt{keipi},
+\texttt{pei}, \texttt{kpe.w}, \texttt{pa}, \texttt{e-learning}, \texttt{materialy},
+\texttt{office}, \texttt{automatyka}. Wyjątkiem jest jeden host osobowy pod domeną katedry
+(\texttt{<login>.kia.prz.edu.pl}); obsługuje go lista dozwolonych subdomen \texttt{kia}.
+Maskowanie działa w ingeście (\texttt{redact()}, T-18, 3 testy jednostkowe). Skan po ingeście:
+0 adresów osobowych, strony jednostek zostają (7 chunków), znacznik \texttt{[usunięto]} w 59
+chunkach. Przed T-18 lokalny przebieg ewaluacji pokazał wyciek: na pytanie Q51 o materiały
+model podał adres prywatnej strony prowadzącego.
+
+\paragraph{Autorzy literatury.} Zostawiamy. Wykaz literatury to dane bibliograficzne
+publikacji wydanych publicznie; bez nich asystent nie odpowie na pytanie o lekturę. Maskowanie
+tylko prowadzących danej karty (20 chunków) nie usuwa informacji o osobie, bo jej publikacje są
+w katalogach bibliotek, a psuje cytowanie. Powiązanie ,,autor = prowadzący'' wymaga bloku
+prowadzących, który ingest usuwa. Ryzyko resztkowe: pytanie ,,kto prowadzi X'' może skłonić model
+do zgadywania po autorach literatury; sprawdzają to pytania Q50 i R03 zestawu ewaluacyjnego.
+
+\paragraph{Listy publikacji.} Sekcja ,,Treści zajęć powiązane z badaniami naukowymi''
+(205 chunków, 20\,\% indeksu) zawiera publikacje prowadzących z nazwiskami. Zostaje w indeksie
+(decyzja zespołu). Skrypt kontrolny znajduje w całym indeksie 140 trafień imion i nazwisk
+prowadzących w 29 kartach, głównie w tej sekcji. Ryzyko: nazwiska trafiają do kontekstu modelu.
+Odpowiedzi ich nie podają: na pytania o prowadzącego (R03, Q25, Q31, Q50) model w obu trybach
+odpowiada stałą formułą bez nazwisk (prompt v3).
+
+\paragraph{Fałszywe trafienia.} Wzorzec inicjału z nazwiskiem poza literaturą dał 6 trafień,
+wszystkie niebędące osobami (np. ,,Objective-C'', ,,A/C'', nazwisko artysty w treści
+programowej).

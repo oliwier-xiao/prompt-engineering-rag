@@ -73,6 +73,14 @@ print(f"trafienia imion/nazwisk prowadzących w chunkach: {sum(hits.values())} w
 for f, n in hits.most_common():
     print(f"  {n:3d}  {f}: {sorted(leaked[f])}")
 print(f"e-maile w chunkach: {sum(bool(EMAIL.search(d)) for d in docs)}, telefony: {sum(bool(PHONE.search(d)) for d in docs)}")
+# Same rule as T-18 in src/ingest.py, kept separate so the check does not trust the code it checks.
+PRIVATE_HOST = re.compile(
+    r"(?<![\w.-])[\w-]+\.(?:v|sd)\.prz\.edu\.pl"
+    r"|(?<![\w.-])(?!(?:www|materialy|automatyka|office)\.)[\w-]+\.kia\.prz\.edu\.pl", re.I)
+UNIT_HOST = re.compile(r"(?:materialy|www\.automatyka|office)\.kia\.prz\.edu\.pl|keipi\.prz|pei\.prz|kpe\.w\.prz", re.I)
+private = [m for d in docs for m in PRIVATE_HOST.findall(d)]
+print(f"adresy prywatnych stron (.v/.sd/osobowe kia): {len(private)}, "
+      f"chunki ze stronami jednostek: {sum(bool(UNIT_HOST.search(d)) for d in docs)}")
 
 print("\n== Śmieci")
 for label, pat in [("xsl-if", r"xsl-if"), ("javascript", r"javascript:"), ("(-)", r"\(\s*-\s*\)"),

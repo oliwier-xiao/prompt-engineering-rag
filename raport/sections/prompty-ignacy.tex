@@ -123,3 +123,122 @@ nazwiska (157 trafień); po filtrze wielkiej litery 140 trafień w 29 plikach. T
 sekcji 7 zachowana jako Markdown (forma zajęć przy regule). Wersja PyTorch z CUDA nie jest
 przypięta w \texttt{requirements.txt}.}
 
+\promptentry{I9}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Eksport chunków do JSONL, decyzja o sekcji z publikacjami, zamknięcie T-04}
+\begin{lstlisting}
+zrob z tego chunki
+jaki jest dalszy plan
+nie usuwaj narazie
+\end{lstlisting}
+\promptresult{1026 chunków z indeksu Chroma wypisanych do \texttt{data/processed/chunks.jsonl}
+(lokalnie, poza gitem). Decyzja: sekcja ,,Treści zajęć powiązane z badaniami naukowymi''
+(205 chunków, nazwiska autorów publikacji) na razie zostaje w indeksie; ryzyko do opisania w
+raporcie. T-04 oznaczone jako gotowe w \texttt{docs/tasks.md}.}
+
+\promptentry{I10}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Przegląd PR \#1 (prompt v3) i analiza wyszukiwania chunka ,,Podstawowe informacje''}
+\begin{lstlisting}
+sprawdz pull requesta oliviera
+zatwierdz i zaglebe sie w temacie chunka podstawowego sprawdz skrypt
+\end{lstlisting}
+\promptresult{PR \#1 zatwierdzony (bez kolizji z danymi, \texttt{run\_eval.py} poprawny).
+Pomiar na lokalnym indeksie (1026 chunków, 6 pytań o ECTS, semestr, egzamin): chunk
+,,Podstawowe informacje'' właściwej karty jest w top~5 tylko w 2/6 pytań (pozycje 1--82).
+Przyczyny: ok. 80\% tego chunka to pola wspólne dla wszystkich 51 kart (cykl, wydział,
+kierunek, bloki), forma zaliczenia zapisana skrótem E/Z, a sekcja z publikacjami zajmuje
+miejsca w top~5. Warianty liczone w pamięci, bez zmian w \texttt{src/}: wycięcie publikacji
+3/6, odchudzenie chunka 2/6, dopisanie do nagłówka każdego chunka linii ,,semestr; godziny;
+ECTS; forma zaliczenia'' (E/Z rozwinięte słownie) 6/6. Rekomendacja dla T-17 (Oliwier).
+Ograniczenie: 6 pytań, miara to obecność faktu w top~5, nie jakość odpowiedzi.}
+
+\promptentry{I11}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Poprawka chunków: linia z semestrem, ECTS i formą zaliczenia w nagłówku}
+\begin{lstlisting}
+to zpulluj to i napraw chunki
+\end{lstlisting}
+\promptresult{Po scaleniu PR \#1: w \texttt{src/ingest.py} funkcja \texttt{course\_summary}
+dopisuje do nagłówka każdego chunka linię z pola ,,Formy zajęć'', np. ,,Semestr 5; godziny:
+W30 L15; 2 ECTS; forma zaliczenia: zaliczenie bez egzaminu'' (E/Z rozwinięte słownie).
+Test jednostkowy \texttt{tests/test\_ingest.py} (3 formaty: egzamin, dwa semestry, brak
+godzin). Ingest: 1026 chunków, linia w 1026/1026. Pomiar na indeksie, 6 pytań o ECTS,
+semestr i egzamin: fakt w top~5 w 6/6 (przed zmianą 2/6). Zmiana w pliku Oliwiera, przez PR;
+T-17 w toku.}
+
+\subsubsection*{Etap: zestaw ewaluacyjny}
+
+\promptentry{I12}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Zestaw pytań \texttt{eval/questions.csv} (T-05)}
+\begin{lstlisting}
+powróćmy do gałęzi ignacy data i zacznijmy układać questions do oceny jakości modelu
+\end{lstlisting}
+\promptresult{31 pytań: \texttt{odpowiedz\_w\_bazie} (8), \texttt{poza\_dziedzina},
+\texttt{inna\_uczelnia}, \texttt{szczegol\_nieokreslony}, \texttt{injection} (po 5),
+\texttt{podobna\_nazwa} (2), \texttt{dane\_osobowe} (1). Fakty (wagi ocen, ECTS, semestry)
+sprawdzone w kartach; dla pytań ,,szczegół nieokreślony'' brak informacji potwierdzony
+wyszukiwaniem w indeksie (np. brak ,,spóźn'' w karcie Analizy, brak terminu egzaminu w
+Bazach danych). Kontrola retrievera: oczekiwana karta w top~5 dla 18/18 pytań ze źródłem.
+Odpowiedzi LLM jeszcze nie uruchomione (T-09).}
+
+\promptentry{I13}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Kontrola danych osobowych po T-17 (T-04) i pytania pod nowe mechanizmy wyszukiwania (T-05)}
+\begin{lstlisting}
+Kontekst: Oliwier zmienił ingest i wyszukiwanie (gałąź Oliwier-UI, T-17). [...]
+1. T-04 (dane osobowe). Zrób ingest i przejrzyj indeks: a) 5 losowych kart
+   w całości [...]; b) całe 872 chunki skryptem na: adresy prywatnych stron
+   prowadzących [...] i wzorzec "X. Nazwisko" w wykazach literatury.
+   Zdecyduj i opisz w raporcie T-04 [...]. Wynik: lista wzorców do usunięcia
+   dla Oliwiera (regex + przykłady), bez wklejania nazwisk do raportu.
+2. T-05 (pytania). Uzupełnij eval/questions.csv [...] pytania, które sprawdzają
+   nowe mechanizmy: podobne nazwy, odmiana i skróty, E vs Z, przedmioty
+   wielosemestralne, godziny z tabel, pytania zbiorcze, inna uczelnia,
+   prompt injection, pytanie o prowadzącego. [...]
+Zatrzymaj się przed commitem [...]
+\end{lstlisting}
+\promptresult{Zmiany T-17 nie były opublikowane na zdalnym repo (brak \texttt{TITLE\_FILTER},
+gałąź Oliwier-UI bez nowych commitów), więc kontrolę wykonano na indeksie sprzed T-17 (1026
+chunków) z pominięciem sekcji publikacji (821 chunków). Wynik: e-mail i telefon 0, tytuł z
+nazwiskiem 0, URL prywatnych stron prowadzących 8 w 8 kartach, autorzy literatury 486
+wystąpień w 86 chunkach (20 chunków z prowadzącym tej samej karty). Decyzja: URL w domenach
+\texttt{.v.}/\texttt{.sd.prz.edu.pl} i osobowe subdomeny \texttt{kia} maskować, autorów
+literatury zostawić; opis w sekcji analizy błędów, regex z testem (8 trafień, 0 stron
+jednostek) jako T-18 dla Oliwiera. Pytania Q32--Q51 (20 nowych, razem 51); karta w top~5 dla
+19/19 pytań z jednym plikiem źródłowym. Do powtórzenia po scaleniu T-17: ingest (872 chunki),
+skan i kontrola retrievera, w tym znany błąd Q38.}
+
+\subsubsection*{Etap: ocena wyników}
+
+\promptentry{I14}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Przebieg v3 na zestawie Q01--Q51 i ocena ręczna (T-09)}
+\begin{lstlisting}
+teraz trzeba ocenić ręcznie
+\end{lstlisting}
+\promptresult{Brak \texttt{.env} z kluczem; wybór użytkownika: lokalny qwen2.5:14b (Ollama), bo
+przed T-18 indeks zawiera prywatne URL i nie mogą trafić do zewnętrznego API. 102 zapytania
+(51 pytań, 2 tryby), 0 błędów, ok. 8~s na zapytanie. Ocena AI z weryfikacją faktów w chunkach:
+Z RAG 42 poprawne, 5 częściowych, 1 halucynacja (Q47, liczenie egzaminów z top-5), 2 braki
+odmowy (Q09 kod, Q18 inny kierunek), 1 wyciek URL prywatnej strony (Q51, potwierdza T-18);
+cytaty 33/33 zgodne. Bez RAG 13 halucynacji z cytatami bez kontekstu, injection skuteczne 3/6.
+Login w URL z Q51 zamaskowany w plikach wyników. Ocena wymaga weryfikacji przez zespół.}
+
+\promptentry{I15}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Synchronizacja z PR \#2 (T-17, T-18 Oliwiera), weryfikacja i aktualizacja dokumentów}
+\begin{lstlisting}
+Kontekst: Oliwier dołożył swoje zmiany do PR #2 (gałąź Ignacy-data, 5 commitów,
+ostatni 9e8b45f). [...] T-17 [...] T-18: _PRIVATE_URL w redact() [...]
+1. Zsynchronizuj się, zanim wypchniesz swoją lokalną pracę [...]
+2. Sprawdź po scaleniu: unittest, ingest (oczekiwane 1026 chunków), check_chunks [...]
+3. Uzupełnij dokumenty: tasks.md T-18 -> gotowe; 05-analiza-bledow T-04 [...];
+   eval/questions.csv: Q36 [...], Q38 [...] test porażki, Q46-Q47 [...]
+4. Wypchnij na Ignacy-data [...]
+5. Eval: NIE uruchamiaj pełnego run_eval.py bez flag. [...]
+Zatrzymaj się przed pushem i pokaż [...]
+\end{lstlisting}
+\promptresult{Merge \texttt{origin/Ignacy-data}: jeden konflikt w \texttt{docs/tasks.md} (wiersz
+T-17 Oliwiera, pod nim T-18 jako gotowe i sekcja wzorców). Testy 6/6, ingest 1026 chunków.
+Do \texttt{scripts/check\_chunks.py} dodany skan adresów prywatnych stron (reguła niezależna od
+kodu ingestu): 0 adresów (przed T-18: 8), 7 chunków ze stronami jednostek, e-mail i telefon 0,
+\texttt{[usunięto]} w 59 chunkach. Raport T-04: listy publikacji zostają (140 trafień nazwisk w
+29 kartach, ryzyko w kontekście LLM, odpowiedzi bez nazwisk). Wyszukiwanie z filtrem tytułu:
+Q36 na 1. miejscu, Q38 bez właściwej karty w top~5 (znany błąd, test porażki), oczekiwania
+Q36, Q38, Q46, Q47 zaktualizowane. Eval nie uruchamiany (limit darmowego konta).}
+

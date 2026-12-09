@@ -32,12 +32,12 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-01 | [Oliwier] | Prototyp v0: ingest, chunking, indeks Chroma, tryby bez RAG / z RAG, UI Gradio | `src/**`, `requirements.txt`, `.env.example` | gotowe; LLM sprawdzony 2026-11-25 na `nvidia/nemotron-3.5-super-vl:free` (Gemma `:free`: 429 ze wspólnej puli Google) |
 | T-02 | [Oliwier] | Prompt v1 (bazowy) | `prompts/v1.md` | gotowe |
 | T-03 | [Ignacy] | Pobranie 51 kart zajęć bloku AI zgodnie z kontraktem niżej, `data/manifest.csv` | `data/raw/**`, `data/manifest.csv`, `scripts/fetch_cards.py` | gotowe (2026-11-25: 51 kart, 0 błędów) |
-| T-04 | [Ignacy] | Kontrola danych osobowych: ingest na pełnym zbiorze, ręczny przegląd 5 losowych kart w indeksie | raport w PR | todo |
-| T-05 | [Ignacy] | Zestaw `eval/questions.csv`: min. po 5 pytań w każdej z 5 kategorii z `eval/README.md` | `eval/**` | todo |
+| T-04 | [Ignacy] | Kontrola danych osobowych: ingest na pełnym zbiorze, ręczny przegląd 5 losowych kart w indeksie | raport w PR | gotowe (2026-12-09, indeks bez sekcji publikacji, 821 chunków: e-mail/telefon 0, URL prywatnych stron 8 -> T-18; autorzy literatury zostają; opis w `raport/sections/05-analiza-bledow.tex`) |
+| T-05 | [Ignacy] | Zestaw `eval/questions.csv`: min. po 5 pytań w każdej z 5 kategorii z `eval/README.md` | `eval/**` | gotowe (51 pytań, 12 kategorii; Q32-Q51 pod T-17: podobne nazwy, odmiana, E/Z, tabele, pytania zbiorcze) |
 | T-06 | [Oliwier] | Przejście na Ollama: Bielik 11B (zapas 4.5B), aktualizacja `.env.example` i ADR | `.env.example`, `docs/adr-001-stack.md` (PR) | todo |
 | T-07 | [Oliwier] | Skrypt wsadowy: pytania z `eval/` w obu trybach, wyniki do `experiments/results/` | `src/**`, `experiments/**` | gotowe (`src/run_eval.py`) |
 | T-08 | [Oliwier] | Prompty v2 i v3 z opisem zmian | `prompts/v2.md`, `prompts/v3.md` | gotowe; porównanie w `experiments/results/2026-12-09_v2-vs-v3_probe_real_ocena.md`, wnioski do v4 |
-| T-09 | [Ignacy] | Ręczna ocena wyników (skala: poprawna / halucynacja / niepotrzebna odmowa + zgodność cytatu) | `eval/**` | todo |
+| T-09 | [Ignacy] | Ręczna ocena wyników (skala: poprawna / halucynacja / niepotrzebna odmowa + zgodność cytatu) | `eval/**` | w toku: v3 na `eval/questions.csv`, qwen2.5:14b lokalnie (Ollama), ocena w `experiments/results/2026-12-09_v3_questions_qwen2-5-14b_ocena.md`; Z RAG 42/51 poprawnych, Bez RAG 13 halucynacji; do weryfikacji zespołu i powtórzenia po T-17/T-18 |
 | T-10 | [Ignacy] | Lokalny LLM-as-judge po T-06, porównanie z oceną ręczną | `eval/**` | todo |
 | T-11 | [Oliwier] | Raport: architektura, strategia promptowania, techniki | `raport/sections/**` (PR) | todo |
 | T-12 | [Ignacy] | Raport: dane, ewaluacja, analiza porażek | `raport/sections/**` (PR) | todo |
@@ -45,7 +45,32 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-14 | [Oliwier] | UI: panel źródeł domyślnie zwinięty, czytelny komunikat przy 429, wyższe okno czatu | `src/app.py` | todo |
 | T-15 | [Oliwier] | Pytania agregujące (np. ,,który przedmiot ma najwięcej godzin''): top_k=5 nie obejmie 51 kart; metadane ECTS/godzin z ingestu albo opis jako ograniczenie | `src/**` | todo |
 | T-16 | [Oliwier] | Prompt v2: sprzeczność reguł 2 i 3 (tryb Bez RAG raz odmawia, raz odpowiada ogólnie), próg podobieństwa w logu | `prompts/v2.md`, `src/**` | w toku: v2 gotowe, próg podobieństwa todo |
-| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py` | todo |
+| T-17 | [Oliwier] | Z RAG-Anything (tylko pomysły, bez zależności): kontekst sąsiednich chunków do tabel; dołączać chunk ,,Podstawowe informacje'' (`sem / ECTS / E\|Z`) trafionego przedmiotu, bez niego R02 i R05 z `experiments/probe_real.csv` kończą się odmową | `src/ingest.py`, `src/index.py`, `src/config.py` | w toku: dane podstawowe gotowe 2026-12-09 (Ignacy: linia ,,Semestr; godziny; ECTS; forma zaliczenia'' w nagłówku każdego chunka, fakt w top 5: 2/6 -> 6/6; Oliwier: wariant B: `index.search` dołącza chunk ,,Podstawowe informacje'' każdej karty z top-k, `ATTACH_BASIC_INFO`; R02 i R05 poprawne; potem usuwanie pustych pól `(*-*)` i duplikatów w karcie oraz filtr tytułu przedmiotu `TITLE_FILTER`; listy publikacji zostają w indeksie (decyzja T-04), 1026 chunków; po scaleniu z PR #2 dołączanie chunka wyłączone (`ATTACH_BASIC_INFO=0`), 8/8 poprawnych przy 5 fragmentach; wyniki w `experiments/results/2026-12-09_t17_basic-info_ocena.md`, przegląd w `docs/rag-anything-przeglad.md`); kontekst sąsiednich chunków do tabel todo |
+| T-18 | [Oliwier] | Ingest: maskowanie URL prywatnych stron prowadzących (wynik T-04, wzorce niżej) | `src/ingest.py` | gotowe (`_PRIVATE_URL` w `redact()`, commit 9e8b45f, 3 testy `PrivateUrlTest`; skan po ingeście: 0/8 adresów osobowych, strony jednostek zostają) |
+
+### Wzorce do T-18 (z T-04)
+
+Hosty osobowe: `<login>.v.prz.edu.pl`, `<login>.sd.prz.edu.pl` (7 adresów) i jeden
+`<login>.kia.prz.edu.pl`. Strony jednostek zostają: `www|materialy|automatyka|office.kia`,
+`keipi`, `pei`, `kpe.w`, `pa`, `e-learning`, `krk`, `materialy.prz-rzeszow.pl`. Sprawdzone na
+indeksie: 8 trafień, 0 stron jednostek.
+
+```python
+_PRIVATE_URL = re.compile(
+    r"(?<![\w.-])(?:https?://)?"
+    r"(?:[\w-]+\.(?:v|sd)\.prz\.edu\.pl"
+    r"|(?!(?:www|materialy|automatyka|office)\.)[\w-]+\.kia\.prz\.edu\.pl)"
+    r"[^\s)\]>*,\"]*",
+    re.I,
+)
+# redact(): text = _PRIVATE_URL.sub(REDACTED, text)
+```
+
+Przykłady (loginy zastąpione): `https://<login>.v.prz.edu.pl/materialy-do-pobrania/programowanie-w-jezyku-c`
+-> `[usunięto]`; `http://<login>.sd.prz.edu.pl` -> `[usunięto]`;
+`https://<login>.kia.prz.edu.pl/dydaktyk.html` -> `[usunięto]`;
+`https://materialy.kia.prz.edu.pl`, `https://keipi.prz.edu.pl/...` -> bez zmian.
+Autorzy literatury (,,X. Nazwisko'') zostają (decyzja T-04). Pytanie kontrolne: Q51.
 
 ## Kontrakt danych: `data/raw/`
 

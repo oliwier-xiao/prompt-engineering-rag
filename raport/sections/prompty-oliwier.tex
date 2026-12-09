@@ -413,3 +413,125 @@ komendy robocze, zrzut UI w~\texttt{docs/img/ui.png}; zmiany autorstwa użytkown
 sprawdzony pod kątem danych osobowych) dołączone do gałęzi. Otwarty PR \texttt{Oliwier-UI}
 do \texttt{main}. Przygotowany prompt na T-17 (dołączanie danych podstawowych przedmiotu do
 kontekstu).}
+
+\promptentry{O14}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {T-17: dane podstawowe przedmiotu w~kontekście (naprawa odmów R02 i~R05)}
+\begin{lstlisting}
+Cel: naprawić błąd wyszukiwania z porównania v2/v3 (experiments/results/2026-12-09_v2-vs-v3_probe_real_ocena.md).
+Pytania R02 i R05 kończą się odmową, bo top_k=5 nie zwraca chunka "Podstawowe informacje o zajęciach"
+z zapisem `sem: 5 / W30 L15 / 2 ECTS / Z`. [...]
+1. Porównaj dwa warianty i wybierz prostszy, który działa:
+   A) w ingeście dopisz do metadanych i prefiksu każdego chunka linię danych podstawowych [...];
+   B) w search dołączaj chunk "Podstawowe informacje" każdego przedmiotu z wyników, jeśli go brak.
+2. Bez nowych zależności. Nie ruszaj data/raw/, scripts/, eval/. Anonimizacja bez zmian.
+3. Weryfikacja: najpierw lokalnie (index.search) [...], potem run_eval.py --questions
+   experiments/probe_real.csv --prompt v3 --modes rag. Porównaj z 2026-11-25_v3_probe_real_*.jsonl [...].
+4. Zaktualizuj T-17 w docs/tasks.md, dopisz wpis O14 [...]. Zatrzymaj się przed commitem i pokaż wyniki.
+\end{lstlisting}
+\promptresult{Wybrany wariant B: \texttt{index.search} po top-k dokłada chunk ,,Podstawowe
+informacje o zajęciach'' każdej trafionej karty (bez ponownego ingestu, top-5 bez zmian,
+przełącznik \texttt{ATTACH\_BASIC\_INFO}, flaga w~logu ustawień, etykieta w~UI). Wariant A
+odrzucony: wymaga ponownego ingestu i~zmienia wszystkie embeddingi. Przebieg v3 Z RAG na
+\texttt{probe\_real.csv}: 8/8 poprawnych (wcześniej 6 poprawnych, 1 częściowa, 1 niepotrzebna
+odmowa); R02 podaje zaliczenie (Z) z~cytatem, R05 podaje semestry 1 i~2. Żadne pytanie się
+nie pogorszyło. Koszt: 5--9 fragmentów w~kontekście zamiast 5; dane podstawowe skłaniają model
+do niepytanych dopisków (R04, R08) oraz do zbędnego zdania w~R02. Ograniczenia: n=8, jeden
+przebieg. Ocena: \texttt{experiments/results/2026-12-09\_t17\_basic-info\_ocena.md}.}
+
+\promptentry{O15}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code; 3 subagenty Claude Sonnet 5.5}{nieustalone}
+  {Przegląd RAG-Anything: chunki, baza wektorowa, Docker, retrieval}
+\begin{lstlisting}
+https://github.com/hkuds/rag-anything przegladnij repo zobacz jak tam chunki ogarniaja czy
+zostaja wycinane niepotrzebne w bazie wektorowej czy nie i gdzie tak wlasciwie ta baza
+wektorowa siedzi nie powinno wszystko byc na docker tak wlasciwie jak tow yglada ? Ogarnij
+chunki pusc sonnety agentow na przejrzenie calego repo i wzieciu najwazniejszych approachow
+aby usprawnic naszego raga
+\end{lstlisting}
+\promptresult{Trzy subagenty Sonnet (tylko odczyt) przejrzały RAG-Anything \texttt{97bd0a0} i~LightRAG:
+chunking, storage z~Dockerem, retrieval. Ustalenia: RAG-Anything nie tnie sam (LightRAG: 1200
+tokenów, zakładka 100, bez nagłówków i~prefiksu), wycina tylko puste chunki i~stopki/nagłówki
+stron, nie deduplikuje treści; baza wektorowa domyślnie to pliki JSON (NanoVectorDB) w~katalogu
+roboczym, Docker opcjonalny (jeden kontener z~wolumenem). Decyzja: zostajemy przy osadzonej
+Chroma bez Dockera. Pomiar naszego indeksu: 24\% tekstu (205 chunków) to listy publikacji
+z~nazwiskami prowadzących, które \texttt{redact()} przepuszcza do LLM (luka anonimizacji);
+59 chunków to kopie treści. Lista 7 usprawnień bez wywołań LLM w~\texttt{docs/rag-anything-przeglad.md}.
+Kod bez zmian. Raporty agentów sprawdzone tylko wyrywkowo (docker-compose, pomiar indeksu).}
+
+\promptentry{O16}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Wdrożenie pomysłów z~RAG-Anything w~zakresie Oliwiera, prompt dla Ignacego}
+\begin{lstlisting}
+Dobra to zrob co ja moge i daj mi prompt co przekazac ignacemu
+\end{lstlisting}
+\promptresult{W~\texttt{src/ingest.py}:
+\begin{itemize}
+  \item z~sekcji publikacji zostaje tylko zdanie ,,tak/nie'', a~lista z~nazwiskami nie trafia do indeksu;
+  \item usunięte puste pola \texttt{(*-*)} i~identyczne chunki w~obrębie karty.
+\end{itemize}
+W~\texttt{src/index.py} dodany filtr tytułu przedmiotu (\texttt{TITLE\_FILTER}): dopasowanie
+rdzeni słów tytułu bez diakrytyków, ,,Uczenia maszynowego'' trafia w~,,Uczenie maszynowe'',
+a~,,C'' nie trafia w~,,C++''. Indeks zmniejszył się z~1026 do 872 chunków. v3 na
+\texttt{probe\_real.csv} daje 8/8 poprawnych odpowiedzi; średnio 6,0 zamiast 7,8 fragmentów
+w~kontekście i~mniej niepytanych dopisków (R02, R08). Pomyłka w~trakcie: nowy przebieg miał
+tę samą nazwę pliku co przebieg T-17, więc pliki rozdzielono ręcznie (\texttt{v3-cleanup}).
+Znane słabości filtra:
+\begin{itemize}
+  \item ,,zagrożenia sztucznej inteligencji'' trafia w~,,Sztuczna inteligencja'';
+  \item R07 zależy od odmowy w~prompcie.
+\end{itemize}
+Poza zakresem (T-04, Ignacy) zostają adresy prywatnych stron prowadzących w~URL-ach i~autorzy
+w~wykazach literatury. Przygotowany prompt dla Ignacego (T-04, T-05).}
+
+\promptentry{O17}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Przegląd PR \#2 Ignacego (linia danych podstawowych w~nagłówku chunka) i~scalenie z~T-17}
+\begin{lstlisting}
+dobra jak zrobiles to przeanalizuj nowy PR i moze dodaj swojer zeczy do tego PR
+\end{lstlisting}
+\promptresult{PR \#2 (\texttt{Ignacy-data}) wdraża wariant A, który wcześniej odrzuciłem bez
+pomiaru: \texttt{course\_summary} dopisuje do nagłówka każdego chunka semestr, godziny, ECTS
+i~słowną formę zaliczenia; test jednostkowy przechodzi. Scalony lokalnie z~moją gałęzią; konflikty
+w~\texttt{src/ingest.py} i~\texttt{docs/tasks.md} rozwiązane przez połączenie obu zmian.
+Przebieg v3 na \texttt{probe\_real.csv} (A, czyszczenie chunków, filtr tytułu, bez dołączania
+chunka ,,Podstawowe informacje''): 8/8 poprawnych, zawsze 5 fragmentów, najkrótsze
+odpowiedzi z~trzech przebiegów. Wniosek: A tańszy od B, więc \texttt{ATTACH\_BASIC\_INFO}
+domyślnie 0. Sprzeczność do rozstrzygnięcia w~zespole: T-04 w~PR zostawia listy publikacji
+w~indeksie, a~moja zmiana je wycina. Uwagi do PR: ścieżki
+\texttt{.venv/Scripts/python.exe} (Windows) w~docstringach; krótkie chunki z~samym nagłówkiem
+trafiają do top-5 przy pytaniach o~ECTS.}
+
+\promptentry{O18}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Dołożenie zmian do PR \#2; listy publikacji zostają w~indeksie; analiza promptu T-18}
+\begin{lstlisting}
+1. no to doloz do zmiany PR , 2. zostawmy jak zapisal Ignacy
+[potem wklejony prompt T-18: maskowanie URL prywatnych stron prowadzących w redact(),
+test, ingest, check_chunks.py, run_eval na eval/questions.csv Q01-Q51] przeanalizuj
+\end{lstlisting}
+\promptresult{Zgodnie z~decyzją zespołu (T-04) wycofane przycinanie sekcji publikacji do
+,,tak/nie''. Zostają: usuwanie pustych pól \texttt{(*-*)}, filtr tytułu i~linia danych
+podstawowych w~nagłówku. Indeks ma znowu 1026 chunków, v3 na \texttt{probe\_real.csv} daje
+8/8 poprawnych przy 5 fragmentach. Zmiany wypchnięte do gałęzi PR \#2. Analiza promptu T-18:
+\begin{itemize}
+  \item regex sprawdzony na indeksie: maskuje 8 adresów w~8 kartach i~nie rusza stron
+        jednostek;
+  \item prompt jest częściowo nieaktualny: zakłada 872 chunki i~wycięte publikacje;
+  \item podaje ścieżki Windows (\texttt{.venv/Scripts});
+  \item domyślny \texttt{run\_eval} na 51 pytaniach to 102 wywołania, ponad dzienny limit
+        darmowego konta;
+  \item pliki Ignacego (T-18, \texttt{eval/questions.csv}) nie są wypchnięte.
+\end{itemize}
+Prompt T-18 nie został jeszcze wykonany.}
+
+\promptentry{O19}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {T-18 krok 1: maskowanie adresów prywatnych stron prowadzących w~\texttt{redact()}}
+\begin{lstlisting}
+a na Pull request nie wrzucal tego? mozesz ruszac z krokiem 1
+[krok 1 i 2 wklejonego promptu T-18: regex _PRIVATE_URL w redact() obok _EMAIL i _PHONE,
+hosty <login>.v/.sd.prz.edu.pl i osobowe pod kia; testy unittest; ingest i skan]
+\end{lstlisting}
+\promptresult{Pracy Ignacego (T-18, \texttt{eval/questions.csv}) nie ma na GitHubie: jedyny otwarty PR
+to \#2. W~\texttt{src/ingest.py} dodany \texttt{\_PRIVATE\_URL}, stosowany po \texttt{\_EMAIL};
+3 testy w~\texttt{tests/test\_ingest.py} (maskowanie, strony jednostek, interpunkcja i~e-mail),
+wszystkie testy przechodzą. Ingest: 1026 chunków. Skan: 0 adresów \texttt{.v}/\texttt{.sd}
+i~osobowych hostów \texttt{kia} (przed zmianą 8 w~8 kartach). Strony jednostek zostały,
+e-maile i~telefony 0. Nazwiska z~list publikacji i~literatury: 140 trafień w~29 plikach,
+zostają zgodnie z~decyzją T-04. Seria eval i~wiersz T-18 w~\texttt{docs/tasks.md} czekają na
+wypchnięcie plików Ignacego.}
