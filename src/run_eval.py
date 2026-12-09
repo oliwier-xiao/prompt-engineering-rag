@@ -68,7 +68,7 @@ def main() -> None:
         print(f"Uwaga: więcej niż {DAILY_FREE_LIMIT} zapytań (dzienny limit darmowego konta).", file=sys.stderr)
 
     model_slug = re.sub(r"[^a-z0-9-]+", "-", config.LLM_MODEL.lower()).strip("-")
-    stem = config.ROOT / "experiments" / "results" / f"{date.today()}_{args.prompt}_{model_slug}"
+    stem = config.ROOT / "experiments" / "results" / f"{date.today()}_{args.prompt}_{questions_path.stem}_{model_slug}"
     stem.parent.mkdir(parents=True, exist_ok=True)
 
     rows, errors = [], 0

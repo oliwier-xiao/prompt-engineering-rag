@@ -365,3 +365,51 @@ sekcja ,,Treści zajęć powiązane są z prowadzonymi badaniami naukowymi'' (li
 pracowników) to 205 chunków (20\% indeksu) z nazwiskami autorów; zmianę w ingeście
 cofnięto na prośbę użytkownika (dane prowadzi Ignacy). Następnie \texttt{main} przewinięty
 do \texttt{Oliwier-UI}.}
+
+\promptentry{O12}{2026-11-25 / 2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code; porównanie: Claude Sonnet 5.5 (subagent)}{nieustalone}
+  {Odśledzenie \texttt{main-blx.bib}, prompt v3 na prawdziwych kartach, porównanie v2 i v3}
+\begin{lstlisting}
+odsledz main-blx.bib i rob v3 promptu
+
+[Po przerwie:] Dokoncz i pusc agenta z porownaniem na swiezym kontekscie
+\end{lstlisting}
+\promptresult{\texttt{raport/main-blx.bib} usunięty z~gita i~dopisany do \texttt{.gitignore}.
+Przed v3 sprawdzone wyszukiwanie na 51 kartach (1026 chunków): podobne nazwy przedmiotów
+(C i~C++, ,,Uczenie maszynowe'' i~,,\ldots{} w~medycynie''), zapis \texttt{sem: 1 / W30 L15 /
+3 ECTS / Z}, tabele godzin per semestr, a~na pytanie ,,kto prowadzi'' top~3 fragmenty to listy
+publikacji z~nazwiskami. \texttt{prompts/v3.md}: krok sprawdzenia zakresu (stałe formuły dla
+pytań spoza zakresu i~o~osoby), pełna zgodność nazwy przedmiotu, legenda skrótów, 1--3 zdania.
+Zestaw 8 pytań \texttt{experiments/probe\_real.csv}; \texttt{run\_eval.py} dopisuje nazwę zestawu
+do pliku wyników (wcześniej nadpisałby CSV v2). Wynik Z~RAG: v2 4/8 poprawnych, v3 6/8; zysk
+tylko na pytaniach spoza zakresu (R06, R07), zmiany nazw, legendy i~tabel bez efektu na tych
+pytaniach. R02 i~R05 przegrywają obie wersje: top\_k=5 nie zwraca chunka z~danymi
+podstawowymi, czyli błąd wyszukiwania, nie promptu (dopisane do T-17). v3 nadal dodaje zdania
+niepytane (R05, R08). Ograniczenia: n=8, jeden przebieg, przebiegi w~różnych dniach, brak v2
+Bez RAG. Ocena: \texttt{experiments/results/2026-12-09\_v2-vs-v3\_probe\_real\_ocena.md}.}
+
+\promptentry{O12}{2026-12-09}{Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}), Claude Code}{medium}
+  {README ze zrzutem UI na górze i instrukcją uruchomienia oraz podpięcia LLM}
+\begin{lstlisting}
+Wez przejrzyj repo zrob readme ze screenem na gorze i startupem jak uruchomic i podpiac
+llm aby tego nie gubic co chwile
+\end{lstlisting}
+\promptresult{\texttt{README.md}: zrzut UI (\texttt{docs/img/ui.png}) na górze, sekcje
+,,Szybki start'', ,,Podpięcie LLM'' (OpenRouter, Ollama z Bielikiem, inny endpoint
+zgodny z OpenAI), tabela najczęstszych problemów i komendy robocze. Zrzut zrobiony z
+działającej aplikacji (pytanie o egzamin z Baz danych, prompt v1). Uwaga: odpowiedź na
+zrzucie (,,Tak, jest egzamin'') jest sprzeczna z oczekiwaniem ze zbioru syntetycznego
+(zaliczenie bez egzaminu), więc zrzut służy tylko do pokazania UI; pierwsza próba
+(pytanie o ECTS Sieci neuronowych) zwróciła chunki o złym przedmiocie, co jest
+materiałem do analizy błędów retrievalu. Instrukcje Ollama nie zostały uruchomione
+(serwer Ollama nie działał na maszynie).}
+
+\promptentry{O13}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {PR \texttt{Oliwier-UI} do \texttt{main} z~zaktualizowanym README, prompt na kolejny krok}
+\begin{lstlisting}
+Dobra to dawaj otworzmy PR narazie z zaaktuliozwanym readme i strzel mi prompta
+\end{lstlisting}
+\promptresult{README (szybki start, podpięcie LLM: OpenRouter i~Ollama, typowe błędy,
+komendy robocze, zrzut UI w~\texttt{docs/img/ui.png}; zmiany autorstwa użytkownika, zrzut
+sprawdzony pod kątem danych osobowych) dołączone do gałęzi. Otwarty PR \texttt{Oliwier-UI}
+do \texttt{main}. Przygotowany prompt na T-17 (dołączanie danych podstawowych przedmiotu do
+kontekstu).}

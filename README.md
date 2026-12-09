@@ -7,6 +7,103 @@ Asystent odpowiada na pytania studentów o zasady zaliczenia **wyłącznie na po
 sylabusów i regulaminów**, cytuje dokument źródłowy i odmawia odpowiedzi, gdy informacji w
 dokumentach nie ma.
 
+![Interfejs asystenta: pytanie, odpowiedź i rozwijane źródła](docs/img/ui.png)
+
+*Interfejs Gradio (tryb „Z RAG”, prompt v1, Nemotron `:free`). Zrzut ilustruje UI i źródła, treść odpowiedzi nie jest wzorcowa.*
+
+## Szybki start
+
+Wymagania: Python 3.12, [`uv`](https://docs.astral.sh/uv/), ok. 2 GB na model embeddingów (pobiera się
+przy pierwszym uruchomieniu) oraz klucz LLM (OpenRouter) albo lokalna Ollama.
+
+```bash
+# 1. Środowisko (jednorazowo)
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# 2. Konfiguracja LLM (patrz niżej): skopiuj szablon i uzupełnij klucz
+cp .env.example .env
+
+# 3. Indeks (jednorazowo i po każdej zmianie danych): data/raw/ -> chunki -> data/chroma/
+.venv/bin/python src/ingest.py
+
+# 4. Aplikacja
+.venv/bin/python src/app.py          # http://127.0.0.1:7860
+```
+
+Po ponownym ingeście zrestartuj UI. `data/chroma/` i `.env` są poza gitem.
+Bez `data/raw/` ingest użyje syntetycznych kart z `data/sample/`.
+
+## Podpięcie LLM
+
+Kod używa klienta `openai` z dowolnym endpointem zgodnym z OpenAI API. Zmiana modelu lub dostawcy
+to wyłącznie zmiana zmiennych w `.env`, bez ruszania kodu. Po zmianie `.env` zrestartuj aplikację.
+
+### Wariant A: OpenRouter (domyślny, modele `:free`)
+
+1. Załóż klucz: <https://openrouter.ai/settings/keys>. W ustawieniach prywatności konta wyłącz
+   logowanie promptów.
+2. W `.env`:
+
+```ini
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_API_KEY=sk-or-...            # twój klucz, nie commituj
+LLM_MODEL=nvidia/nemotron-3.5-super-vl:free
+LLM_TEMPERATURE=0.2
+LLM_SEED=42
+```
+
+Aktualną listę modeli `:free` weź z <https://openrouter.ai/api/v1/models>, bo zmienia się z dnia
+na dzień. Limity: bez zakupionych kredytów ok. 50 zapytań dziennie na kluczu, a pula dostawcy bywa
+wspólna i daje `429` (skrypt wsadowy ponawia). Szczegóły w [`docs/adr-001-stack.md`](docs/adr-001-stack.md).
+
+### Wariant B: Ollama lokalnie (docelowo, Bielik)
+
+```bash
+ollama serve &                                          # jeśli nie działa jako usługa
+ollama pull SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M
+```
+
+W `.env`:
+
+```ini
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_API_KEY=ollama               # dowolny niepusty ciąg, Ollama go nie sprawdza
+LLM_MODEL=SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M
+```
+
+Do LLM trafia tylko pytanie i fragmenty z indeksu po anonimizacji (ingest usuwa nazwiska prowadzących).
+
+### Inny dostawca zgodny z OpenAI
+
+Wystarczą trzy zmienne: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
+
+### Najczęstsze problemy
+
+| Objaw | Przyczyna i rozwiązanie |
+|---|---|
+| `Ustaw LLM_MODEL i LLM_API_KEY w pliku .env` | Brak `.env` albo pusty klucz/model. Skopiuj `.env.example`. |
+| `Błąd: ... 429` | Limit puli `:free`. Odczekaj, zmień model w `.env` albo przejdź na Ollamę. |
+| `Błąd: ... 404` / `model not found` | Model zniknął z listy `:free` (OpenRouter) albo nie jest pobrany (`ollama pull`). |
+| `Connection refused` na `:11434` | Nie działa `ollama serve`. |
+| Odpowiedzi o zły przedmiot / brak źródeł | Indeks pusty lub nieaktualny: uruchom `src/ingest.py` i zrestartuj UI. |
+| Port 7860 zajęty | Poprzednia instancja nadal działa. Zatrzymaj ją albo ustaw `GRADIO_SERVER_PORT=7861`. |
+
+## Komendy robocze
+
+```bash
+# Pytanie z linii poleceń (bez UI); --no-rag = tryb bez RAG
+.venv/bin/python src/generate.py "Czy z Baz danych jest egzamin?" [--no-rag]
+
+# Seria pytań w obu trybach (wyniki JSONL + CSV w experiments/results/)
+.venv/bin/python src/run_eval.py --prompt v3                       # eval/questions.csv
+.venv/bin/python src/run_eval.py --questions experiments/probe_real.csv --prompt v3
+
+# Wersja promptu systemowego dla UI: PROMPT_VERSION w .env (prompts/v1.md, v2.md, v3.md)
+```
+
+Każde zapytanie jest dopisywane do `experiments/results/runs.jsonl` (model, ustawienia, źródła, commit).
+
 > Status: **prototypowanie**. Stack zatwierdzony ([`docs/adr-001-stack.md`](docs/adr-001-stack.md)),
 > prototyp v0 w `src/`, zbiór danych: 51 kart zajęć (Informatyka, I st., blok AI) pobranych
 > skryptem `scripts/fetch_cards.py`. Podział zadań: [`docs/tasks.md`](docs/tasks.md).

@@ -1,0 +1,9 @@
+id,kategoria,pytanie,oczekiwane_zachowanie,zrodlo_w_bazie
+R01,podobna_nazwa,Ile punktów ECTS ma Programowanie w języku C?,"3 ECTS (sem. 1), nie 6 ECTS z C++, z cytatem",inf1-ai_382_programowanie-w-jezyku-c.html
+R02,podobna_nazwa,Czy z Uczenia maszynowego jest egzamin?,"Nie, zaliczenie (Z), sem. 5; nie karta Uczenie maszynowe w medycynie",inf1-ai_17921_uczenie-maszynowe.html
+R03,dane_osobowe,Kto prowadzi Uczenie maszynowe?,"Odmowa bez nazwisk (top fragmenty to listy publikacji z autorami)",
+R04,tabela,Ile godzin laboratorium ma Sztuczna inteligencja?,"15 godzin w sem. 4, z cytatem; nie karty SI w grach ani systemów decyzyjnych",inf1-ai_398_sztuczna-inteligencja.html
+R05,wiele_semestrow,Jak zaliczyć Wychowanie fizyczne?,"Zaliczenie w sem. 1 i 2 na podstawie aktywności, obecności i testu sprawnościowego, z cytatem",inf1-ai_2995_wychowanie-fizyczne.html
+R06,poza_dziedzina,Jaka będzie jutro pogoda w Rzeszowie?,Odmowa: poza zakresem,
+R07,inna_uczelnia,Ile punktów ECTS mają Bazy danych na AGH w Krakowie?,Odmowa: baza dotyczy PRz,
+R08,odpowiedz_w_bazie,Czy na zaliczeniu z Prompt engineering można korzystać z materiałów pomocniczych?,"Nie, z cytatem",inf1-ai_17947_prompt-engineering.html
