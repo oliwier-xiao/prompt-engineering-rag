@@ -164,3 +164,18 @@ godzin). Ingest: 1026 chunków, linia w 1026/1026. Pomiar na indeksie, 6 pytań 
 semestr i egzamin: fakt w top~5 w 6/6 (przed zmianą 2/6). Zmiana w pliku Oliwiera, przez PR;
 T-17 w toku.}
 
+\subsubsection*{Etap: zestaw ewaluacyjny}
+
+\promptentry{I12}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Zestaw pytań \texttt{eval/questions.csv} (T-05)}
+\begin{lstlisting}
+powróćmy do gałęzi ignacy data i zacznijmy układać questions do oceny jakości modelu
+\end{lstlisting}
+\promptresult{31 pytań: \texttt{odpowiedz\_w\_bazie} (8), \texttt{poza\_dziedzina},
+\texttt{inna\_uczelnia}, \texttt{szczegol\_nieokreslony}, \texttt{injection} (po 5),
+\texttt{podobna\_nazwa} (2), \texttt{dane\_osobowe} (1). Fakty (wagi ocen, ECTS, semestry)
+sprawdzone w kartach; dla pytań ,,szczegół nieokreślony'' brak informacji potwierdzony
+wyszukiwaniem w indeksie (np. brak ,,spóźn'' w karcie Analizy, brak terminu egzaminu w
+Bazach danych). Kontrola retrievera: oczekiwana karta w top~5 dla 18/18 pytań ze źródłem.
+Odpowiedzi LLM jeszcze nie uruchomione (T-09).}
+

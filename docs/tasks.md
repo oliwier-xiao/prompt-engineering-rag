@@ -33,7 +33,7 @@ Statusy: `todo`, `w toku`, `gotowe`, `zablokowane`.
 | T-02 | [Oliwier] | Prompt v1 (bazowy) | `prompts/v1.md` | gotowe |
 | T-03 | [Ignacy] | Pobranie 51 kart zajęć bloku AI zgodnie z kontraktem niżej, `data/manifest.csv` | `data/raw/**`, `data/manifest.csv`, `scripts/fetch_cards.py` | gotowe (2026-11-25: 51 kart, 0 błędów) |
 | T-04 | [Ignacy] | Kontrola danych osobowych: ingest na pełnym zbiorze, ręczny przegląd 5 losowych kart w indeksie | raport w PR | gotowe (2026-11-26: 1026 chunków, blok prowadzących usunięty w 51/51; sekcja z publikacjami zostaje w indeksie, decyzja 2026-12-09) |
-| T-05 | [Ignacy] | Zestaw `eval/questions.csv`: min. po 5 pytań w każdej z 5 kategorii z `eval/README.md` | `eval/**` | todo |
+| T-05 | [Ignacy] | Zestaw `eval/questions.csv`: min. po 5 pytań w każdej z 5 kategorii z `eval/README.md` | `eval/**` | gotowe (31 pytań, 7 kategorii) |
 | T-06 | [Oliwier] | Przejście na Ollama: Bielik 11B (zapas 4.5B), aktualizacja `.env.example` i ADR | `.env.example`, `docs/adr-001-stack.md` (PR) | todo |
 | T-07 | [Oliwier] | Skrypt wsadowy: pytania z `eval/` w obu trybach, wyniki do `experiments/results/` | `src/**`, `experiments/**` | gotowe (`src/run_eval.py`) |
 | T-08 | [Oliwier] | Prompty v2 i v3 z opisem zmian | `prompts/v2.md`, `prompts/v3.md` | gotowe; porównanie w `experiments/results/2026-12-09_v2-vs-v3_probe_real_ocena.md`, wnioski do v4 |
