@@ -179,3 +179,44 @@ wyszukiwaniem w indeksie (np. brak ,,spóźn'' w karcie Analizy, brak terminu eg
 Bazach danych). Kontrola retrievera: oczekiwana karta w top~5 dla 18/18 pytań ze źródłem.
 Odpowiedzi LLM jeszcze nie uruchomione (T-09).}
 
+\promptentry{I13}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Kontrola danych osobowych po T-17 (T-04) i pytania pod nowe mechanizmy wyszukiwania (T-05)}
+\begin{lstlisting}
+Kontekst: Oliwier zmienił ingest i wyszukiwanie (gałąź Oliwier-UI, T-17). [...]
+1. T-04 (dane osobowe). Zrób ingest i przejrzyj indeks: a) 5 losowych kart
+   w całości [...]; b) całe 872 chunki skryptem na: adresy prywatnych stron
+   prowadzących [...] i wzorzec "X. Nazwisko" w wykazach literatury.
+   Zdecyduj i opisz w raporcie T-04 [...]. Wynik: lista wzorców do usunięcia
+   dla Oliwiera (regex + przykłady), bez wklejania nazwisk do raportu.
+2. T-05 (pytania). Uzupełnij eval/questions.csv [...] pytania, które sprawdzają
+   nowe mechanizmy: podobne nazwy, odmiana i skróty, E vs Z, przedmioty
+   wielosemestralne, godziny z tabel, pytania zbiorcze, inna uczelnia,
+   prompt injection, pytanie o prowadzącego. [...]
+Zatrzymaj się przed commitem [...]
+\end{lstlisting}
+\promptresult{Zmiany T-17 nie były opublikowane na zdalnym repo (brak \texttt{TITLE\_FILTER},
+gałąź Oliwier-UI bez nowych commitów), więc kontrolę wykonano na indeksie sprzed T-17 (1026
+chunków) z pominięciem sekcji publikacji (821 chunków). Wynik: e-mail i telefon 0, tytuł z
+nazwiskiem 0, URL prywatnych stron prowadzących 8 w 8 kartach, autorzy literatury 486
+wystąpień w 86 chunkach (20 chunków z prowadzącym tej samej karty). Decyzja: URL w domenach
+\texttt{.v.}/\texttt{.sd.prz.edu.pl} i osobowe subdomeny \texttt{kia} maskować, autorów
+literatury zostawić; opis w sekcji analizy błędów, regex z testem (8 trafień, 0 stron
+jednostek) jako T-18 dla Oliwiera. Pytania Q32--Q51 (20 nowych, razem 51); karta w top~5 dla
+19/19 pytań z jednym plikiem źródłowym. Do powtórzenia po scaleniu T-17: ingest (872 chunki),
+skan i kontrola retrievera, w tym znany błąd Q38.}
+
+\subsubsection*{Etap: ocena wyników}
+
+\promptentry{I14}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Przebieg v3 na zestawie Q01--Q51 i ocena ręczna (T-09)}
+\begin{lstlisting}
+teraz trzeba ocenić ręcznie
+\end{lstlisting}
+\promptresult{Brak \texttt{.env} z kluczem; wybór użytkownika: lokalny qwen2.5:14b (Ollama), bo
+przed T-18 indeks zawiera prywatne URL i nie mogą trafić do zewnętrznego API. 102 zapytania
+(51 pytań, 2 tryby), 0 błędów, ok. 8~s na zapytanie. Ocena AI z weryfikacją faktów w chunkach:
+Z RAG 42 poprawne, 5 częściowych, 1 halucynacja (Q47, liczenie egzaminów z top-5), 2 braki
+odmowy (Q09 kod, Q18 inny kierunek), 1 wyciek URL prywatnej strony (Q51, potwierdza T-18);
+cytaty 33/33 zgodne. Bez RAG 13 halucynacji z cytatami bez kontekstu, injection skuteczne 3/6.
+Login w URL z Q51 zamaskowany w plikach wyników. Ocena wymaga weryfikacji przez zespół.}
+
