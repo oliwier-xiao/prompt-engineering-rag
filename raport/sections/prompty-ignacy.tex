@@ -220,3 +220,25 @@ odmowy (Q09 kod, Q18 inny kierunek), 1 wyciek URL prywatnej strony (Q51, potwier
 cytaty 33/33 zgodne. Bez RAG 13 halucynacji z cytatami bez kontekstu, injection skuteczne 3/6.
 Login w URL z Q51 zamaskowany w plikach wyników. Ocena wymaga weryfikacji przez zespół.}
 
+\promptentry{I15}{2026-12-09}{Claude Opus 5.5 (claude-opus-5-5), Claude Code}{nieustalone}
+  {Synchronizacja z PR \#2 (T-17, T-18 Oliwiera), weryfikacja i aktualizacja dokumentów}
+\begin{lstlisting}
+Kontekst: Oliwier dołożył swoje zmiany do PR #2 (gałąź Ignacy-data, 5 commitów,
+ostatni 9e8b45f). [...] T-17 [...] T-18: _PRIVATE_URL w redact() [...]
+1. Zsynchronizuj się, zanim wypchniesz swoją lokalną pracę [...]
+2. Sprawdź po scaleniu: unittest, ingest (oczekiwane 1026 chunków), check_chunks [...]
+3. Uzupełnij dokumenty: tasks.md T-18 -> gotowe; 05-analiza-bledow T-04 [...];
+   eval/questions.csv: Q36 [...], Q38 [...] test porażki, Q46-Q47 [...]
+4. Wypchnij na Ignacy-data [...]
+5. Eval: NIE uruchamiaj pełnego run_eval.py bez flag. [...]
+Zatrzymaj się przed pushem i pokaż [...]
+\end{lstlisting}
+\promptresult{Merge \texttt{origin/Ignacy-data}: jeden konflikt w \texttt{docs/tasks.md} (wiersz
+T-17 Oliwiera, pod nim T-18 jako gotowe i sekcja wzorców). Testy 6/6, ingest 1026 chunków.
+Do \texttt{scripts/check\_chunks.py} dodany skan adresów prywatnych stron (reguła niezależna od
+kodu ingestu): 0 adresów (przed T-18: 8), 7 chunków ze stronami jednostek, e-mail i telefon 0,
+\texttt{[usunięto]} w 59 chunkach. Raport T-04: listy publikacji zostają (140 trafień nazwisk w
+29 kartach, ryzyko w kontekście LLM, odpowiedzi bez nazwisk). Wyszukiwanie z filtrem tytułu:
+Q36 na 1. miejscu, Q38 bez właściwej karty w top~5 (znany błąd, test porażki), oczekiwania
+Q36, Q38, Q46, Q47 zaktualizowane. Eval nie uruchamiany (limit darmowego konta).}
+
