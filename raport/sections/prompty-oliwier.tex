@@ -480,3 +480,20 @@ Znane słabości filtra:
 \end{itemize}
 Poza zakresem (T-04, Ignacy) zostają adresy prywatnych stron prowadzących w~URL-ach i~autorzy
 w~wykazach literatury. Przygotowany prompt dla Ignacego (T-04, T-05).}
+
+\promptentry{O17}{2026-12-09}{Claude Opus 5.5 (\texttt{claude-opus-5-5}), Claude Code}{nieustalone}
+  {Przegląd PR \#2 Ignacego (linia danych podstawowych w~nagłówku chunka) i~scalenie z~T-17}
+\begin{lstlisting}
+dobra jak zrobiles to przeanalizuj nowy PR i moze dodaj swojer zeczy do tego PR
+\end{lstlisting}
+\promptresult{PR \#2 (\texttt{Ignacy-data}) wdraża wariant A, który wcześniej odrzuciłem bez
+pomiaru: \texttt{course\_summary} dopisuje do nagłówka każdego chunka semestr, godziny, ECTS
+i~słowną formę zaliczenia; test jednostkowy przechodzi. Scalony lokalnie z~moją gałęzią; konflikty
+w~\texttt{src/ingest.py} i~\texttt{docs/tasks.md} rozwiązane przez połączenie obu zmian.
+Przebieg v3 na \texttt{probe\_real.csv} (A, czyszczenie chunków, filtr tytułu, bez dołączania
+chunka ,,Podstawowe informacje''): 8/8 poprawnych, zawsze 5 fragmentów, najkrótsze
+odpowiedzi z~trzech przebiegów. Wniosek: A tańszy od B, więc \texttt{ATTACH\_BASIC\_INFO}
+domyślnie 0. Sprzeczność do rozstrzygnięcia w~zespole: T-04 w~PR zostawia listy publikacji
+w~indeksie, a~moja zmiana je wycina. Uwagi do PR: ścieżki
+\texttt{.venv/Scripts/python.exe} (Windows) w~docstringach; krótkie chunki z~samym nagłówkiem
+trafiają do top-5 przy pytaniach o~ECTS.}

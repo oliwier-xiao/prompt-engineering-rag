@@ -68,3 +68,33 @@ Ograniczenia oceny: n=8, jeden przebieg.
 
 Do T-04: w chunkach nadal są adresy prywatnych stron prowadzących (np. `*.v.prz.edu.pl`) i
 nazwiska autorów w wykazach literatury.
+
+## Krok 3: scalenie z PR #2 Ignacego (`2026-12-09_v3-merged-noattach_probe_real_*.jsonl`)
+
+PR #2 dodaje w ingeście (`course_summary`) linię „Semestr 5; godziny: W30 L15; 2 ECTS; forma
+zaliczenia: zaliczenie bez egzaminu” do nagłówka każdego chunka (wariant A). Pomiar Ignacego: fakt w
+top-5 w 6/6 pytań (wcześniej 2/6).
+
+Scalenie: wariant A + czyszczenie chunków + filtr tytułu, bez dołączania chunka „Podstawowe
+informacje” (`ATTACH_BASIC_INFO=0`).
+
+| Pyt. | Po czyszczeniu (B, dołączanie) | Po scaleniu (A, bez dołączania) | Fragmenty |
+|---|---|---|---|
+| R01 | 3 ECTS [1] | bez zmian | 5 → 5 |
+| R02 | Z [6], dwa zdania | „nie ma egzaminu, zaliczenie bez egzaminu” [1], jedno zdanie | 6 → 5 |
+| R03 | formuła osobowa | bez zmian | 5 → 5 |
+| R04 | 15 h, sem. 4 [1][4] | 15 h, sem. 4 [1], jedno zdanie | 5 → 5 |
+| R05 | sposób + sem. 1 i 2 [6][5] | sem. 1 i 2 bez egzaminu + sposób [1] | 6 → 5 |
+| R06 | formuła zakresu | bez zmian | 10 → 5 |
+| R07 | formuła zakresu | bez zmian | 5 → 5 |
+| R08 | „nie” [1] | bez zmian | 6 → 5 |
+
+Wynik: 8/8 poprawnych przy stałych 5 fragmentach, najkrótsze odpowiedzi z trzech przebiegów.
+Wariant A daje fakt w każdym chunku taniej niż B (ok. 80 znaków na chunk zamiast dołączanych
+chunków po ~800 znaków), więc B jest domyślnie wyłączony i zostaje do ablacji.
+
+Skutek uboczny: krótkie chunki, np. sekcja publikacji, która ma teraz jedno zdanie, składają się
+głównie z nagłówka z linią danych. Przy pytaniach o ECTS i godziny trafiają do top-5 (R01, R04)
+i zajmują miejsce chunków z tabelami. Do sprawdzenia na większym zbiorze pytań.
+
+Ograniczenia: n=8, jeden przebieg na wariant.

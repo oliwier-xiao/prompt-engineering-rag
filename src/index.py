@@ -103,7 +103,7 @@ def search(query: str, k: int, attach_basic_info: bool | None = None) -> list[di
 
     With TITLE_FILTER, a query that names a course (see matching_titles) searches only that
     course's chunks, so similar names ("Uczenie maszynowe w medycynie") do not crowd it out.
-    With attach_basic_info (default: config.ATTACH_BASIC_INFO) the "Podstawowe informacje"
+    With attach_basic_info (default: config.ATTACH_BASIC_INFO, off) the "Podstawowe informacje"
     chunk of every card in the top-k is appended when the top-k lacks it, so questions about
     semester, ECTS or exam vs pass see the card header. Appended chunks have score None.
     """
